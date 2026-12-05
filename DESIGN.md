@@ -1,149 +1,148 @@
 ---
-
 name: Kotohiko
 description: Forward your X posts to Bluesky. A quiet, precise control panel on a near-black ground.
 colors:
-accent: "#5e6ad2"
-accent-hover: "#4f5bc4"
-ink-ground: "#08090a"
-panel: "#0f1011"
-raised: "#141516"
-raised-hover: "#1a1b1d"
-hairline: "#1c1d1f"
-field-edge: "#23252a"
-hairline-strong: "#2a2c31"
-edge-hover: "#383b41"
-text: "#f7f8f8"
-text-soft: "#d0d6e0"
-muted: "#8a8f98"
-faint: "#7c8089"
-live: "#4cb782"
-wait: "#f2c94c"
-danger: "#eb5757"
-danger-fill: "#b93c3c"
-danger-fill-hover: "#c94646"
-danger-text: "#f2b8b8"
-on-accent: "#ffffff"
+  accent: "#5e6ad2"
+  accent-hover: "#4f5bc4"
+  ink-ground: "#08090a"
+  panel: "#0f1011"
+  raised: "#141516"
+  raised-hover: "#1a1b1d"
+  hairline: "#1c1d1f"
+  field-edge: "#23252a"
+  hairline-strong: "#2a2c31"
+  edge-hover: "#383b41"
+  text: "#f7f8f8"
+  text-soft: "#d0d6e0"
+  muted: "#8a8f98"
+  faint: "#7c8089"
+  live: "#4cb782"
+  wait: "#f2c94c"
+  danger: "#eb5757"
+  danger-fill: "#b93c3c"
+  danger-fill-hover: "#c94646"
+  danger-text: "#f2b8b8"
+  on-accent: "#ffffff"
 typography:
-display:
-fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-fontSize: "28px"
-fontWeight: 600
-lineHeight: 1.15
-letterSpacing: "-0.025em"
-title:
-fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-fontSize: "15px"
-fontWeight: 600
-lineHeight: 1.55
-letterSpacing: "-0.01em"
-body:
-fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-fontSize: "15px"
-fontWeight: 400
-lineHeight: 1.55
-fontFeature: "tnum"
-control:
-fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-fontSize: "14px"
-fontWeight: 500
-label:
-fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-fontSize: "13px"
-fontWeight: 400
-caption:
-fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
-fontSize: "12px"
-fontWeight: 500
-code:
-fontFamily: "ui-monospace, SF Mono, Menlo, monospace"
-fontSize: "17px"
-fontWeight: 500
-lineHeight: 1.2
-letterSpacing: "0.02em"
+  display:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "28px"
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "15px"
+    fontWeight: 600
+    lineHeight: 1.55
+    letterSpacing: "-0.01em"
+  body:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.55
+    fontFeature: "tnum"
+  control:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "14px"
+    fontWeight: 500
+  label:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+  caption:
+    fontFamily: "system-ui, -apple-system, Segoe UI, sans-serif"
+    fontSize: "12px"
+    fontWeight: 500
+  code:
+    fontFamily: "ui-monospace, SF Mono, Menlo, monospace"
+    fontSize: "17px"
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: "0.02em"
 rounded:
-md: "6px"
-full: "999px"
+  md: "6px"
+  full: "999px"
 spacing:
-xs: "6px"
-sm: "8px"
-md: "12px"
-lg: "16px"
-xl: "24px"
-2xl: "32px"
-3xl: "48px"
-page-top: "72px"
+  xs: "6px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  xl: "24px"
+  2xl: "32px"
+  3xl: "48px"
+  page-top: "72px"
 components:
-button-primary:
-backgroundColor: "{colors.accent}"
-textColor: "{colors.on-accent}"
-typography: "{typography.control}"
-rounded: "{rounded.md}"
-padding: "0 14px"
-height: "36px"
-button-primary-hover:
-backgroundColor: "{colors.accent-hover}"
-button-primary-block:
-backgroundColor: "{colors.accent}"
-textColor: "{colors.on-accent}"
-rounded: "{rounded.md}"
-height: "40px"
-width: "100%"
-button-secondary:
-backgroundColor: "{colors.raised}"
-textColor: "{colors.text}"
-typography: "{typography.control}"
-rounded: "{rounded.md}"
-padding: "0 14px"
-height: "36px"
-button-secondary-hover:
-backgroundColor: "{colors.raised-hover}"
-button-quiet:
-textColor: "{colors.muted}"
-typography: "{typography.label}"
-rounded: "{rounded.md}"
-padding: "0 10px"
-height: "30px"
-button-quiet-hover:
-textColor: "{colors.text}"
-button-danger:
-backgroundColor: "{colors.danger-fill}"
-textColor: "{colors.on-accent}"
-typography: "{typography.control}"
-rounded: "{rounded.md}"
-padding: "0 14px"
-height: "36px"
-button-danger-hover:
-backgroundColor: "{colors.danger-fill-hover}"
-input-text:
-backgroundColor: "{colors.panel}"
-textColor: "{colors.text}"
-typography: "{typography.body}"
-rounded: "{rounded.md}"
-padding: "0 12px"
-height: "40px"
-panel:
-backgroundColor: "{colors.panel}"
-rounded: "{rounded.md}"
-panel-row:
-padding: "10px 16px"
-height: "48px"
-status-pill:
-textColor: "{colors.text-soft}"
-typography: "{typography.caption}"
-rounded: "{rounded.full}"
-padding: "0 10px"
-height: "24px"
-alert-error:
-textColor: "{colors.danger-text}"
-rounded: "{rounded.md}"
-padding: "10px 12px"
-code-block:
-backgroundColor: "{colors.ink-ground}"
-textColor: "{colors.text}"
-typography: "{typography.code}"
-rounded: "{rounded.md}"
-padding: "12px 14px"
+  button-primary:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.control}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
+  button-primary-hover:
+    backgroundColor: "{colors.accent-hover}"
+  button-primary-block:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    rounded: "{rounded.md}"
+    height: "40px"
+    width: "100%"
+  button-secondary:
+    backgroundColor: "{colors.raised}"
+    textColor: "{colors.text}"
+    typography: "{typography.control}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
+  button-secondary-hover:
+    backgroundColor: "{colors.raised-hover}"
+  button-quiet:
+    textColor: "{colors.muted}"
+    typography: "{typography.label}"
+    rounded: "{rounded.md}"
+    padding: "0 10px"
+    height: "30px"
+  button-quiet-hover:
+    textColor: "{colors.text}"
+  button-danger:
+    backgroundColor: "{colors.danger-fill}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.control}"
+    rounded: "{rounded.md}"
+    padding: "0 14px"
+    height: "36px"
+  button-danger-hover:
+    backgroundColor: "{colors.danger-fill-hover}"
+  input-text:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.text}"
+    typography: "{typography.body}"
+    rounded: "{rounded.md}"
+    padding: "0 12px"
+    height: "40px"
+  panel:
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.md}"
+  panel-row:
+    padding: "10px 16px"
+    height: "48px"
+  status-pill:
+    textColor: "{colors.text-soft}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    padding: "0 10px"
+    height: "24px"
+  alert-error:
+    textColor: "{colors.danger-text}"
+    rounded: "{rounded.md}"
+    padding: "10px 12px"
+  code-block:
+    backgroundColor: "{colors.ink-ground}"
+    textColor: "{colors.text}"
+    typography: "{typography.code}"
+    rounded: "{rounded.md}"
+    padding: "12px 14px"
 ---
 
 # Design System: Kotohiko
