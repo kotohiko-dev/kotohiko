@@ -8,10 +8,8 @@ export default defineConfig({
       miniflare: {
         bindings: {
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
-          X_USER_ID: "1",
           SOCIALDATA_API_KEY: "socialdata-key",
-          BSKY_HANDLE: "me.bsky.social",
-          BSKY_APP_PASSWORD: "app-password",
+          ENCRYPTION_KEY: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
         },
       },
     })),

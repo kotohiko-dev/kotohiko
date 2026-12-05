@@ -4,10 +4,14 @@ const MAX_PAGES = 5;
 
 type Page = { next_cursor?: string | null; tweets: Tweet[] };
 
-async function fetchPage(env: Env, cursor: string | undefined): Promise<Page> {
-  const url = new URL(
-    `https://api.socialdata.tools/twitter/user/${env.X_USER_ID}/tweets-and-replies`,
-  );
+async function fetchPage(
+  env: Env,
+  query: string,
+  cursor: string | undefined,
+): Promise<Page> {
+  const url = new URL("https://api.socialdata.tools/twitter/search");
+  url.searchParams.set("query", query);
+  url.searchParams.set("type", "Latest");
   if (cursor) url.searchParams.set("cursor", cursor);
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${env.SOCIALDATA_API_KEY}` },
@@ -16,25 +20,31 @@ async function fetchPage(env: Env, cursor: string | undefined): Promise<Page> {
   return res.json();
 }
 
-export async function fetchTweetsAfter(
+export type Cursor = { username: string; afterId: string };
+
+export function searchQuery(cursors: Cursor[]): string {
+  return cursors
+    .map(({ username, afterId }) => `(from:${username} since_id:${afterId})`)
+    .join(" OR ");
+}
+
+export async function searchTweetsAfter(
   env: Env,
-  afterId: string | null,
+  cursors: Cursor[],
 ): Promise<Tweet[]> {
-  const after = afterId === null ? null : BigInt(afterId);
+  const [after] = cursors
+    .map(({ afterId }) => BigInt(afterId))
+    .sort((a, b) => (a < b ? -1 : 1));
+  const query = searchQuery(cursors);
   const found = new Map<string, Tweet>();
   let cursor: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
-    const { tweets, next_cursor } = await fetchPage(env, cursor);
+    const { tweets, next_cursor } = await fetchPage(env, query, cursor);
     for (const tweet of tweets) {
-      if (after === null || BigInt(tweet.id_str) > after) {
-        found.set(tweet.id_str, tweet);
-      }
+      if (BigInt(tweet.id_str) > after) found.set(tweet.id_str, tweet);
     }
-    const reachedOld =
-      after !== null && tweets.some((t) => BigInt(t.id_str) <= after);
-    if (after === null || reachedOld || !next_cursor || tweets.length === 0) {
-      break;
-    }
+    const reachedOld = tweets.some((t) => BigInt(t.id_str) <= after);
+    if (reachedOld || !next_cursor || tweets.length === 0) break;
     cursor = next_cursor;
   }
   return [...found.values()].sort((a, b) =>

@@ -13,7 +13,7 @@ const ctx = (access?: object) =>
 beforeEach(async () => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts"),
-    env.DB.prepare("DELETE FROM state"),
+    env.DB.prepare("DELETE FROM users"),
   ]);
 });
 
@@ -27,11 +27,13 @@ test("the API rejects requests that did not pass Cloudflare Access", async () =>
   expect(res.status).toBe(401);
 });
 
-test("status reports the last ID and forwarded posts", async () => {
+test("status reports users by status and forwarded posts", async () => {
   await env.DB.batch([
-    env.DB.prepare("INSERT INTO state (key, value) VALUES ('last_id', '20')"),
     env.DB.prepare(
-      "INSERT INTO posts (x_id, bsky_uri, bsky_cid) VALUES ('20', 'at://p/20', 'c')",
+      "INSERT INTO users (bsky_did, bsky_handle, app_password_enc, status) VALUES ('did:plc:a', 'a', 'enc', 'active'), ('did:plc:b', 'b', 'enc', 'waitlist')",
+    ),
+    env.DB.prepare(
+      "INSERT INTO posts (x_id, bsky_uri, bsky_cid, user_id) VALUES ('20', 'at://p/20', 'c', 1)",
     ),
   ]);
   const res = await app.request(
@@ -41,11 +43,11 @@ test("status reports the last ID and forwarded posts", async () => {
     ctx({ aud: "aud", getIdentity: async () => undefined }),
   );
   const body = await res.json<{
-    lastId: string;
+    users: Record<string, number>;
     forwarded: number;
     latest: { x_id: string }[];
   }>();
-  expect(body.lastId).toBe("20");
+  expect(body.users).toEqual({ active: 1, waitlist: 1 });
   expect(body.forwarded).toBe(1);
   expect(body.latest.map((p) => p.x_id)).toEqual(["20"]);
 });
