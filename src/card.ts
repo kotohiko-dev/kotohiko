@@ -2,7 +2,7 @@ import { type External, type Session, uploadBlob } from "./bluesky.ts";
 
 const MAX_THUMB_BYTES = 1_000_000;
 const HEADERS = {
-  "User-Agent": "Kotohiko (+https://github.com/Ituking/kotohiko)",
+  "User-Agent": "Kotohiko (+https://github.com/kotohiko-dev/kotohiko)",
 };
 
 const ENTITIES: Record<string, string> = {
