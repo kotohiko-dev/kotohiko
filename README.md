@@ -55,35 +55,39 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    `npx cf d1 list` shows the ID again if you need it.
 
-4. Deploy the Worker.
+4. Put your secrets in `.dev.vars`. Git ignores this file, so it is never committed.
 
    ```sh
-   npm run deploy
+   touch .dev.vars && chmod 600 .dev.vars
    ```
 
-5. Set the four secrets. Each command asks for the value.
+   Open `.dev.vars` in an editor and fill in the values:
 
    ```sh
-   npx wrangler secret put X_USER_ID --name kotohiko
-   npx wrangler secret put SOCIALDATA_API_KEY --name kotohiko
-   npx wrangler secret put BSKY_HANDLE --name kotohiko
-   npx wrangler secret put BSKY_APP_PASSWORD --name kotohiko
+   SOCIALDATA_API_KEY=your-socialdata-api-key
+   BSKY_HANDLE=you.bsky.social
+   BSKY_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+   X_USER_ID=
    ```
 
-   | Secret               | Value                                            |
-   | -------------------- | ------------------------------------------------ |
-   | `X_USER_ID`          | Your numeric X user ID (see below)               |
-   | `SOCIALDATA_API_KEY` | Your SocialData API key                          |
-   | `BSKY_HANDLE`        | Your Bluesky handle, e.g. `you.bsky.social`      |
-   | `BSKY_APP_PASSWORD`  | The app password, not your main Bluesky password |
+   `BSKY_APP_PASSWORD` is the app password, not your main Bluesky password.
 
-   To find your numeric X user ID, replace `<USERNAME>` with your X username (without `@`) and read `id_str` in the response:
+5. Find your numeric X user ID and add it as `X_USER_ID` in `.dev.vars`. Replace `<USERNAME>` with your X username (without `@`). The command reads the API key from `.dev.vars`, so the key stays out of your shell history.
 
    ```sh
-   curl -H "Authorization: Bearer <SOCIALDATA_API_KEY>" https://api.socialdata.tools/twitter/user/<USERNAME>
+   node --env-file=.dev.vars -e 'fetch(`https://api.socialdata.tools/twitter/user/${process.argv[1]}`, { headers: { Authorization: `Bearer ${process.env.SOCIALDATA_API_KEY}` } }).then((r) => r.json()).then((u) => console.log(u.id_str ?? u))' <USERNAME>
    ```
 
-That's it. Within 15 minutes, the first run records your latest X post as the starting point. Posts you make after that appear on Bluesky.
+6. Deploy the Worker with the secrets.
+
+   ```sh
+   npm run deploy -- --secrets-file .dev.vars
+   ```
+
+   Later deploys keep the secrets, so `npm run deploy` is enough.
+
+The first run, within 15 minutes, records your latest X post as the starting point. Posts you make after that appear on Bluesky.
+If your X account has no posts yet, Kotohiko starts from your first post: that post is not forwarded, and the ones after it are.
 
 To deploy automatically from GitHub Actions, see the Secrets section of [CONTRIBUTING.md](CONTRIBUTING.md).
 
