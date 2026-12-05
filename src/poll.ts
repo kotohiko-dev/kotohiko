@@ -1,7 +1,7 @@
-import { searchTweetsAfter } from "./socialdata.ts";
+import { type Cursor, searchQuery, searchTweetsAfter } from "./socialdata.ts";
 import type { Tweet } from "./text.ts";
 
-const GROUP_SIZE = 15;
+const MAX_QUERY_LENGTH = 500;
 const MAX_MESSAGE_BYTES = 120_000;
 const encoder = new TextEncoder();
 
@@ -25,19 +25,36 @@ function trimToMessageSize(tweets: Tweet[]): Tweet[] {
   return fitted;
 }
 
+const cursorOf = (user: Active): Cursor => ({
+  username: user.x_username,
+  afterId: user.last_id,
+});
+
+function groupByQueryLength(users: Active[]): Active[][] {
+  const groups: Active[][] = [];
+  let group: Active[] = [];
+  for (const user of users) {
+    const next = [...group, user];
+    if (
+      group.length > 0 &&
+      searchQuery(next.map(cursorOf)).length > MAX_QUERY_LENGTH
+    ) {
+      groups.push(group);
+      group = [user];
+    } else {
+      group = next;
+    }
+  }
+  if (group.length > 0) groups.push(group);
+  return groups;
+}
+
 export async function poll(env: Env): Promise<void> {
   const { results: users } = await env.DB.prepare(
     "SELECT id, x_user_id, x_username, last_id FROM users WHERE status = 'active' AND x_user_id IS NOT NULL AND x_username IS NOT NULL AND last_id IS NOT NULL ORDER BY id",
   ).all<Active>();
-  for (let i = 0; i < users.length; i += GROUP_SIZE) {
-    const group = users.slice(i, i + GROUP_SIZE);
-    const tweets = await searchTweetsAfter(
-      env,
-      group.map((user) => ({
-        username: user.x_username,
-        afterId: user.last_id,
-      })),
-    );
+  for (const group of groupByQueryLength(users)) {
+    const tweets = await searchTweetsAfter(env, group.map(cursorOf));
     for (const user of group) {
       const after = BigInt(user.last_id);
       const own = tweets.filter(

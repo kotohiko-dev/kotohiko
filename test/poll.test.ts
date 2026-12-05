@@ -72,11 +72,14 @@ test("does not search when nobody is active", async () => {
   expect(sent).toEqual([]);
 });
 
-test("splits many users into several searches", async () => {
-  for (let id = 1; id <= 16; id++) await addUser(id, "active", "100");
+test("splits users so that each search stays within 500 characters", async () => {
+  for (let id = 1; id <= 16; id++) {
+    await addUser(id, "active", "2128183553890975744");
+  }
   await poll(env);
-  expect(queries).toHaveLength(2);
-  expect(queries[1]).toBe("(from:user16 since_id:100)");
+  expect(queries.length).toBeGreaterThan(1);
+  for (const query of queries) expect(query.length).toBeLessThanOrEqual(500);
+  expect(queries.join(" ").match(/from:/g)).toHaveLength(16);
 });
 
 test("skips active users without a username", async () => {

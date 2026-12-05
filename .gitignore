@@ -7,6 +7,8 @@ npm-debug.log*
 # environment variables
 .env
 .dev.vars
+user.env
+add-user.json
 
 # macOS-specific files
 .DS_Store

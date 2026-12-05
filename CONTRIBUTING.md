@@ -52,7 +52,7 @@ It always deploys `main`.
 
 ## Database
 
-The Worker stores forwarded posts and the last seen X post ID in the D1 database `kotohiko` (binding `DB`).
+The Worker stores users (with their last seen X post ID) and forwarded posts in the D1 database `kotohiko` (binding `DB`). The `state` table is only read once, by `scripts/add-user.ts`, when moving from the single-user version.
 
 - Schema changes go in `migrations/` as new numbered SQL files.
 - The Deploy workflow applies them to the production database with `cf d1 migrations apply` before deploying.
@@ -88,7 +88,7 @@ GitHub Actions variables:
 | ---------------- | ------- | --------------------------------------------------- |
 | `D1_DATABASE_ID` | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`) |
 
-Secrets the Worker reads at runtime are set with `npx wrangler secret put <NAME> --name kotohiko`, not in GitHub. `cf` cannot set a single secret yet.
+Secrets the Worker reads at runtime are not in GitHub. Upload them with `npm run deploy -- --secrets-file .dev.vars`, or set one with `npx wrangler secret put <NAME> --name kotohiko`.
 
 | Secret               | Value                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------ |
@@ -101,3 +101,14 @@ Changing `ENCRYPTION_KEY` makes every stored app password unreadable.
 The Worker also needs the Queue `kotohiko-jobs` (binding `QUEUE`). Create it once with `npx cf queues create --queue-name kotohiko-jobs`.
 
 List each new one here when you add it.
+
+## Moving production from the single-user version
+
+The single-user version read `X_USER_ID`, `BSKY_HANDLE`, and `BSKY_APP_PASSWORD` from secrets. The multi-user version reads users from D1. Do this once, in order:
+
+1. Create the Queue: `npx cf queues create --queue-name kotohiko-jobs`.
+2. Put `ENCRYPTION_KEY` (`openssl rand -base64 32`) and `SOCIALDATA_API_KEY` in `.dev.vars`, and set the key on the Worker: `npx wrangler secret put ENCRYPTION_KEY --name kotohiko`.
+3. Release. The Deploy workflow applies `0003_users.sql` and deploys. Until step 4, no one is forwarded, and nothing is lost.
+4. Add yourself as in the README's "Add yourself as a user" step. Because the old `state.last_id` exists, you start from it, so posts made since the release are forwarded too. Existing `posts` are assigned to you, so replies to them stay threaded.
+5. Check `/api/status`: `users` shows `{ "active": 1 }`.
+6. Remove the old secrets: `npx wrangler secret delete X_USER_ID --name kotohiko` (and `BSKY_HANDLE`, `BSKY_APP_PASSWORD`).
