@@ -10,6 +10,7 @@ export default defineConfig({
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
           SOCIALDATA_API_KEY: "socialdata-key",
           ENCRYPTION_KEY: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+          SESSION_SECRET: "test-session-secret",
         },
       },
     })),

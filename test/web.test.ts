@@ -1,0 +1,276 @@
+import { env } from "cloudflare:workers";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { promoteWaitlist, verificationCode } from "../src/account.ts";
+import { app } from "../src/index.ts";
+import type { Profile } from "../src/socialdata.ts";
+import { xIdAt } from "../src/xid.ts";
+
+let profile: Profile | null = null;
+const ORIGIN = "http://localhost";
+
+beforeEach(async () => {
+  profile = null;
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM posts"),
+    env.DB.prepare("DELETE FROM users"),
+  ]);
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url.endsWith("/com.atproto.server.createSession")) {
+      const { identifier, password } = JSON.parse(String(init?.body));
+      if (password !== "app-password") {
+        return new Response("bad", { status: 401 });
+      }
+      return Response.json({
+        accessJwt: "jwt",
+        did: `did:plc:${identifier}`,
+        handle: identifier,
+      });
+    }
+    if (url.startsWith("https://api.socialdata.tools/twitter/user/")) {
+      return profile
+        ? Response.json(profile)
+        : new Response("not found", { status: 404 });
+    }
+    throw new Error(`unexpected fetch ${url}`);
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const post = (path: string, fields: Record<string, string>, cookie = "") =>
+  app.request(
+    path,
+    {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: cookie },
+      body: new URLSearchParams(fields),
+    },
+    env,
+  );
+
+const get = (path: string, cookie = "") =>
+  app.request(path, { headers: { Cookie: cookie } }, env);
+
+async function signIn(handle = "me.bsky.social"): Promise<string> {
+  const res = await post("/login", { handle, password: "app-password" });
+  expect(res.status).toBe(303);
+  return (res.headers.get("Set-Cookie") ?? "").split(";")[0];
+}
+
+const userId = (handle = "me.bsky.social") =>
+  env.DB.prepare("SELECT id FROM users WHERE bsky_handle = ?1")
+    .bind(handle)
+    .first<number>("id");
+
+const user = (handle = "me.bsky.social") =>
+  env.DB.prepare("SELECT * FROM users WHERE bsky_handle = ?1")
+    .bind(handle)
+    .first<Record<string, unknown>>();
+
+async function verified(xId = "1", handle = "me.bsky.social") {
+  const cookie = await signIn(handle);
+  const code = await verificationCode(env, (await userId(handle)) as number);
+  profile = {
+    id_str: xId,
+    screen_name: `x${xId}`,
+    description: `hello ${code}`,
+    protected: false,
+  };
+  const res = await post("/verify-x", { username: `x${xId}` }, cookie);
+  expect(res.status).toBe(303);
+  return cookie;
+}
+
+test("the start page offers sign-in with Bluesky", async () => {
+  const res = await get("/");
+  expect(res.status).toBe(200);
+  expect(await res.text()).toContain("Sign in with Bluesky");
+});
+
+test("a wrong app password does not sign in", async () => {
+  const res = await post("/login", {
+    handle: "me.bsky.social",
+    password: "wrong",
+  });
+  expect(res.status).toBe(401);
+  expect(res.headers.get("Set-Cookie")).toBeNull();
+  expect(await user()).toBeNull();
+});
+
+test("signing in stores the user with an encrypted app password", async () => {
+  const cookie = await signIn("@me.bsky.social");
+  const row = await user();
+  expect(row).toMatchObject({
+    bsky_did: "did:plc:me.bsky.social",
+    status: "pending_x",
+  });
+  expect(row?.app_password_enc).not.toContain("app-password");
+  const page = await (await get("/dashboard", cookie)).text();
+  expect(page).toContain(await verificationCode(env, row?.id as number));
+});
+
+test("signing in again updates the same user", async () => {
+  await signIn();
+  await signIn();
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM users").first("n"),
+  ).toBe(1);
+});
+
+test("verifying X activates the user from the current time", async () => {
+  const before = BigInt(xIdAt(Date.now() - 1000));
+  const cookie = await verified();
+  const row = await user();
+  expect(row).toMatchObject({
+    status: "active",
+    x_user_id: "1",
+    x_username: "x1",
+  });
+  expect(BigInt(row?.last_id as string)).toBeGreaterThan(before);
+  expect(await (await get("/dashboard", cookie)).text()).toContain(
+    "Forwarding is on",
+  );
+});
+
+test("verifying X explains each failure", async () => {
+  const cookie = await signIn();
+  const cases: [Profile | null, string, string][] = [
+    [null, "x1", "was not found"],
+    [null, "not a name!", "without @"],
+    [
+      { id_str: "1", screen_name: "x1", description: "", protected: true },
+      "x1",
+      "is protected",
+    ],
+    [
+      {
+        id_str: "1",
+        screen_name: "x1",
+        description: "no code",
+        protected: false,
+      },
+      "x1",
+      "not in that account",
+    ],
+  ];
+  for (const [p, username, message] of cases) {
+    profile = p;
+    const res = await post("/verify-x", { username }, cookie);
+    expect(await res.text()).toContain(message);
+  }
+  expect((await user())?.status).toBe("pending_x");
+});
+
+test("an X account cannot be connected twice", async () => {
+  await verified("1", "a.bsky.social");
+  const cookie = await signIn("b.bsky.social");
+  const code = await verificationCode(
+    env,
+    (await userId("b.bsky.social")) as number,
+  );
+  profile = {
+    id_str: "1",
+    screen_name: "x1",
+    description: code,
+    protected: false,
+  };
+  const res = await post("/verify-x", { username: "x1" }, cookie);
+  expect(await res.text()).toContain("already connected");
+});
+
+test("when the beta is full, new users wait and are promoted later", async () => {
+  for (let i = 0; i < env.BETA_LIMIT; i++) {
+    await env.DB.prepare(
+      "INSERT INTO users (bsky_did, bsky_handle, app_password_enc, status) VALUES (?1, 'h', 'enc', 'paused')",
+    )
+      .bind(`did:plc:full${i}`)
+      .run();
+  }
+  const cookie = await verified();
+  expect((await user())?.status).toBe("waitlist");
+  expect((await user())?.last_id).toBeNull();
+  expect(await (await get("/dashboard", cookie)).text()).toContain(
+    "Position 1",
+  );
+
+  await promoteWaitlist(env, Date.now());
+  expect((await user())?.status).toBe("waitlist");
+
+  await env.DB.prepare(
+    "DELETE FROM users WHERE bsky_did = 'did:plc:full0'",
+  ).run();
+  await promoteWaitlist(env, 1_800_000_000_000);
+  expect(await user()).toMatchObject({
+    status: "active",
+    last_id: xIdAt(1_800_000_000_000),
+  });
+});
+
+test("pausing and resuming skips posts made while paused", async () => {
+  const cookie = await verified();
+  await post("/pause", {}, cookie);
+  expect((await user())?.status).toBe("paused");
+  const paused = (await user())?.last_id as string;
+  await post("/resume", {}, cookie);
+  const row = await user();
+  expect(row?.status).toBe("active");
+  expect(BigInt(row?.last_id as string)).toBeGreaterThanOrEqual(BigInt(paused));
+});
+
+test("deleting the account needs confirmation and removes everything", async () => {
+  const cookie = await verified();
+  const id = (await userId()) as number;
+  await env.DB.prepare(
+    "INSERT INTO posts (x_id, bsky_uri, bsky_cid, user_id) VALUES ('5', 'at://p/5', 'c', ?1)",
+  )
+    .bind(id)
+    .run();
+
+  await post("/delete", {}, cookie);
+  expect(await user()).not.toBeNull();
+
+  const res = await post("/delete", { confirm: "yes" }, cookie);
+  expect(res.headers.get("Location")).toBe("/");
+  expect(await user()).toBeNull();
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM posts").first("n"),
+  ).toBe(0);
+  expect((await get("/dashboard", cookie)).headers.get("Location")).toBe("/");
+});
+
+test("rejects form posts from another site", async () => {
+  const res = await app.request(
+    "/login",
+    {
+      method: "POST",
+      headers: { Origin: "https://evil.example" },
+      body: new URLSearchParams({
+        handle: "me.bsky.social",
+        password: "app-password",
+      }),
+    },
+    env,
+  );
+  expect(res.status).toBe(403);
+  expect(await user()).toBeNull();
+});
+
+test("a missing or forged session cookie leads back to sign-in", async () => {
+  await signIn();
+  const id = await userId();
+  expect((await get("/dashboard")).headers.get("Location")).toBe("/");
+  expect(
+    (await get("/dashboard", `session=${id}.forged`)).headers.get("Location"),
+  ).toBe("/");
+});
+
+test("a deleted account's cookie does not sign in as a later account", async () => {
+  const old = await verified("1", "old.bsky.social");
+  await post("/delete", { confirm: "yes" }, old);
+  await signIn("new.bsky.social");
+  const res = await get("/dashboard", old);
+  expect(res.headers.get("Location")).toBe("/");
+});

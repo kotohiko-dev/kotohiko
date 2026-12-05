@@ -1,3 +1,4 @@
+import { promoteWaitlist } from "./account.ts";
 import { type Cursor, searchQuery, searchTweetsAfter } from "./socialdata.ts";
 import type { Tweet } from "./text.ts";
 
@@ -49,7 +50,8 @@ function groupByQueryLength(users: Active[]): Active[][] {
   return groups;
 }
 
-export async function poll(env: Env): Promise<void> {
+export async function poll(env: Env, now = Date.now()): Promise<void> {
+  await promoteWaitlist(env, now);
   const { results: users } = await env.DB.prepare(
     "SELECT id, x_user_id, x_username, last_id FROM users WHERE status = 'active' AND x_user_id IS NOT NULL AND x_username IS NOT NULL AND last_id IS NOT NULL ORDER BY id",
   ).all<Active>();

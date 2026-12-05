@@ -14,6 +14,8 @@ export default defineConfig({
       QUEUE: bindings.queue<Job>({ name: "kotohiko-jobs" }),
       SOCIALDATA_API_KEY: bindings.secret(),
       ENCRYPTION_KEY: bindings.secret(),
+      SESSION_SECRET: bindings.secret(),
+      BETA_LIMIT: bindings.json(30),
     },
     triggers: [
       triggers.scheduled({ schedule: "*/15 * * * *" }),

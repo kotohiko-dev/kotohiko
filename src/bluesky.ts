@@ -5,6 +5,7 @@ const SERVICE = "https://bsky.social/xrpc";
 export type Session = {
   accessJwt: string;
   did: string;
+  handle?: string;
   didDoc?: { service?: { id: string; serviceEndpoint: string }[] };
 };
 

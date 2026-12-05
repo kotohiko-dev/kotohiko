@@ -66,7 +66,7 @@ test("searches active users together and queues each user's new posts", async ()
 });
 
 test("does not search when nobody is active", async () => {
-  await addUser(1, "waitlist", "100");
+  await addUser(1, "pending_x", "100");
   await poll(env);
   expect(queries).toEqual([]);
   expect(sent).toEqual([]);
