@@ -18,27 +18,27 @@ export async function signIn(
   env: Env,
   handle: string,
   password: string,
-): Promise<number> {
+): Promise<string> {
   const identifier = handle.replace(/^@/, "");
   const session = await createSession(identifier, password);
   const id = await env.DB.prepare(
-    "INSERT INTO users (bsky_did, bsky_handle, app_password_enc) VALUES (?1, ?2, ?3) ON CONFLICT (bsky_did) DO UPDATE SET bsky_handle = ?2, app_password_enc = ?3 RETURNING id",
+    "INSERT INTO users (bsky_did, bsky_handle, app_password_enc) VALUES (?1, ?2, ?3) ON CONFLICT (bsky_did) DO UPDATE SET bsky_handle = ?2, app_password_enc = ?3 RETURNING bsky_did",
   )
     .bind(
       session.did,
       session.handle ?? identifier,
       await encrypt(env.ENCRYPTION_KEY, password),
     )
-    .first<number>("id");
+    .first<string>("bsky_did");
   if (id === null) throw new Error("could not save the user");
   return id;
 }
 
-export function findAccount(env: Env, id: number): Promise<Account | null> {
+export function findAccount(env: Env, did: string): Promise<Account | null> {
   return env.DB.prepare(
-    "SELECT id, bsky_handle, x_username, status FROM users WHERE id = ?1",
+    "SELECT id, bsky_handle, x_username, status FROM users WHERE bsky_did = ?1",
   )
-    .bind(id)
+    .bind(did)
     .first<Account>();
 }
 
@@ -68,20 +68,14 @@ export type VerifyResult =
   | "not_found"
   | "protected"
   | "code_missing"
-  | "taken";
-
-async function hasRoom(env: Env): Promise<boolean> {
-  const held = await env.DB.prepare(
-    `SELECT count(*) AS n FROM users WHERE ${HOLDING_A_SPOT}`,
-  ).first<number>("n");
-  return (held ?? 0) < env.BETA_LIMIT;
-}
+  | "taken"
+  | "unchanged";
 
 export async function verifyX(
   env: Env,
   id: number,
   input: string,
-  now: number,
+  clock: () => number = Date.now,
 ): Promise<VerifyResult> {
   const username = input.trim().replace(/^@/, "");
   if (!/^\w{1,15}$/.test(username)) return "invalid_username";
@@ -97,19 +91,19 @@ export async function verifyX(
     .bind(profile.id_str)
     .first<number>("id");
   if (owner !== null && owner !== id) return "taken";
-  const status = (await hasRoom(env)) ? "active" : "waitlist";
-  await env.DB.prepare(
-    "UPDATE users SET x_user_id = ?2, x_username = ?3, status = ?4, last_id = ?5 WHERE id = ?1 AND status = 'pending_x'",
+  const room = `(SELECT count(*) FROM users WHERE ${HOLDING_A_SPOT}) < ?4`;
+  const status = await env.DB.prepare(
+    `UPDATE users SET x_user_id = ?2, x_username = ?3, status = CASE WHEN ${room} THEN 'active' ELSE 'waitlist' END, last_id = CASE WHEN ${room} THEN ?5 ELSE NULL END WHERE id = ?1 AND status = 'pending_x' RETURNING status`,
   )
     .bind(
       id,
       profile.id_str,
       profile.screen_name,
-      status,
-      status === "active" ? xIdAt(now) : null,
+      env.BETA_LIMIT,
+      xIdAt(clock()),
     )
-    .run();
-  return status;
+    .first<"active" | "waitlist">("status");
+  return status ?? "unchanged";
 }
 
 export async function promoteWaitlist(env: Env, now: number): Promise<void> {

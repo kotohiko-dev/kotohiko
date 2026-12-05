@@ -22,3 +22,6 @@ add-user.json
 
 # local tool config
 .serena/
+
+# impeccable reference images
+.impeccable/reference/

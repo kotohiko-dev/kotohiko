@@ -23,10 +23,9 @@ type User = {
 };
 
 function saveLastId(env: Env, user: User, id: string): D1PreparedStatement {
-  return env.DB.prepare("UPDATE users SET last_id = ?2 WHERE id = ?1").bind(
-    user.id,
-    id,
-  );
+  return env.DB.prepare(
+    "UPDATE users SET last_id = ?2 WHERE id = ?1 AND CAST(last_id AS INTEGER) <= CAST(?2 AS INTEGER)",
+  ).bind(user.id, id);
 }
 
 async function embedFor(
@@ -160,7 +159,7 @@ async function forwardTweets(
     const root = reply?.root ?? { uri, cid };
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT INTO posts (x_id, bsky_uri, bsky_cid, root_uri, root_cid, user_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO posts (x_id, bsky_uri, bsky_cid, root_uri, root_cid, user_id) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?6)",
       ).bind(tweet.id_str, uri, cid, root.uri, root.cid, user.id),
       saveLastId(env, user, tweet.id_str),
     ]);

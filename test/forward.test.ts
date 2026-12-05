@@ -18,6 +18,7 @@ let timeline: Tweet[] = [];
 let failPost = false;
 let failOnce: string | undefined;
 let limitOnce: string | undefined;
+let duringPost: (() => Promise<unknown>) | undefined;
 const posted: string[] = [];
 const embeds: unknown[] = [];
 const replies: unknown[] = [];
@@ -27,6 +28,7 @@ beforeEach(async () => {
   failPost = false;
   failOnce = undefined;
   limitOnce = undefined;
+  duringPost = undefined;
   posted.length = 0;
   embeds.length = 0;
   replies.length = 0;
@@ -78,6 +80,7 @@ beforeEach(async () => {
         failOnce = undefined;
         return new Response("down", { status: 500 });
       }
+      await duringPost?.();
       posted.push(record.text);
       embeds.push(record.embed);
       replies.push(record.reply);
@@ -311,4 +314,22 @@ test("does not thread onto another user's post", async () => {
   await forward();
   expect(posted).toEqual([]);
   expect(await lastId()).toBe("20");
+});
+
+test("a resume during forwarding is not undone by an older cursor", async () => {
+  timeline = [tweet("20")];
+  duringPost = () =>
+    env.DB.prepare("UPDATE users SET last_id = '999' WHERE id = 1").run();
+  await forward();
+  expect(posted).toEqual(["post 20"]);
+  expect(await lastId()).toBe("999");
+});
+
+test("a post forwarded while the account is deleted leaves no row behind", async () => {
+  timeline = [tweet("20")];
+  duringPost = () => env.DB.prepare("DELETE FROM users WHERE id = 1").run();
+  await forward();
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM posts").first("n"),
+  ).toBe(0);
 });

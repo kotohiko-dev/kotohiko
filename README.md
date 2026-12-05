@@ -108,7 +108,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
 That's it. Posts you make from now on appear on Bluesky within 15 minutes.
 
-Anyone who can open your Worker's URL can sign up. To keep it to yourself, put the whole Worker behind Cloudflare Access (see [Status page](#status-page)), or set `BETA_LIMIT` in `cloudflare.config.ts` to `1` so everyone else only joins a waitlist.
+Anyone who can open your Worker's URL can sign up. To keep it to yourself, put the whole Worker behind Cloudflare Access (see [Status page](#status-page)). `BETA_LIMIT` in `cloudflare.config.ts` only caps how many accounts forward at once; it does not decide who can sign up.
 
 To deploy automatically from GitHub Actions, see the Secrets section of [CONTRIBUTING.md](CONTRIBUTING.md).
 

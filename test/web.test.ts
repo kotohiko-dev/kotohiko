@@ -266,3 +266,11 @@ test("a missing or forged session cookie leads back to sign-in", async () => {
     (await get("/dashboard", `session=${id}.forged`)).headers.get("Location"),
   ).toBe("/");
 });
+
+test("a deleted account's cookie does not sign in as a later account", async () => {
+  const old = await verified("1", "old.bsky.social");
+  await post("/delete", { confirm: "yes" }, old);
+  await signIn("new.bsky.social");
+  const res = await get("/dashboard", old);
+  expect(res.headers.get("Location")).toBe("/");
+});
