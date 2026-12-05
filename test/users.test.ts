@@ -10,9 +10,9 @@ const user: NewUser = {
   xUsername: "me",
 };
 
-const run = (now = 1_700_000_000_000) =>
+const run = (now = 1_700_000_000_000, who: NewUser = user) =>
   env.DB.batch(
-    addUserBatch(user, now).map(({ sql, params }) =>
+    addUserBatch(who, now).map(({ sql, params }) =>
       env.DB.prepare(sql).bind(...params),
     ),
   );
@@ -62,6 +62,27 @@ test("the single-user install keeps its last ID and its posts", async () => {
       "user_id",
     ),
   ).toBe(me?.id);
+});
+
+test("only the first user after the migration takes the old last ID", async () => {
+  await env.DB.prepare(
+    "INSERT INTO state (key, value) VALUES ('last_id', '42')",
+  ).run();
+  await run();
+  await run(1_800_000_000_000, {
+    ...user,
+    did: "did:plc:second",
+    xUserId: "2",
+    xUsername: "second",
+  });
+  expect(
+    await env.DB.prepare(
+      "SELECT last_id FROM users WHERE bsky_did = 'did:plc:second'",
+    ).first("last_id"),
+  ).toBe(xIdAt(1_800_000_000_000));
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM state").first("n"),
+  ).toBe(0);
 });
 
 test("rejects a non-numeric X user ID and a username with @", () => {

@@ -33,5 +33,6 @@ export function addUserBatch(user: NewUser, now: number): Statement[] {
       sql: "UPDATE posts SET user_id = (SELECT id FROM users WHERE bsky_did = ?1) WHERE user_id IS NULL",
       params: [user.did],
     },
+    { sql: "DELETE FROM state", params: [] },
   ];
 }
