@@ -56,7 +56,9 @@ test("searches active users together and queues each user's new posts", async ()
 
   await poll(env);
 
-  expect(queries).toEqual(["(from:user1 OR from:user2) since_id:100"]);
+  expect(queries).toEqual([
+    "(from:user1 since_id:100) OR (from:user2 since_id:200)",
+  ]);
   expect(sent).toEqual([
     { userId: 1, tweets: [tweet("150", "1")] },
     { userId: 2, tweets: [tweet("250", "2")] },
@@ -74,5 +76,12 @@ test("splits many users into several searches", async () => {
   for (let id = 1; id <= 16; id++) await addUser(id, "active", "100");
   await poll(env);
   expect(queries).toHaveLength(2);
-  expect(queries[1]).toBe("(from:user16) since_id:100");
+  expect(queries[1]).toBe("(from:user16 since_id:100)");
+});
+
+test("skips active users without a username", async () => {
+  await addUser(1, "active", "100");
+  await env.DB.prepare("UPDATE users SET x_username = NULL").run();
+  await poll(env);
+  expect(queries).toEqual([]);
 });

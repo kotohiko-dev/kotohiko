@@ -27,17 +27,16 @@ function trimToMessageSize(tweets: Tweet[]): Tweet[] {
 
 export async function poll(env: Env): Promise<void> {
   const { results: users } = await env.DB.prepare(
-    "SELECT id, x_user_id, x_username, last_id FROM users WHERE status = 'active' AND x_user_id IS NOT NULL AND last_id IS NOT NULL ORDER BY id",
+    "SELECT id, x_user_id, x_username, last_id FROM users WHERE status = 'active' AND x_user_id IS NOT NULL AND x_username IS NOT NULL AND last_id IS NOT NULL ORDER BY id",
   ).all<Active>();
   for (let i = 0; i < users.length; i += GROUP_SIZE) {
     const group = users.slice(i, i + GROUP_SIZE);
-    const [oldest] = group
-      .map((user) => BigInt(user.last_id))
-      .sort((a, b) => (a < b ? -1 : 1));
     const tweets = await searchTweetsAfter(
       env,
-      group.map((user) => user.x_username),
-      String(oldest),
+      group.map((user) => ({
+        username: user.x_username,
+        afterId: user.last_id,
+      })),
     );
     for (const user of group) {
       const after = BigInt(user.last_id);

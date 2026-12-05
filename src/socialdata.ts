@@ -20,18 +20,22 @@ async function fetchPage(
   return res.json();
 }
 
-export function searchQuery(usernames: string[], afterId: string): string {
-  const from = usernames.map((name) => `from:${name}`).join(" OR ");
-  return `(${from}) since_id:${afterId}`;
+export type Cursor = { username: string; afterId: string };
+
+export function searchQuery(cursors: Cursor[]): string {
+  return cursors
+    .map(({ username, afterId }) => `(from:${username} since_id:${afterId})`)
+    .join(" OR ");
 }
 
 export async function searchTweetsAfter(
   env: Env,
-  usernames: string[],
-  afterId: string,
+  cursors: Cursor[],
 ): Promise<Tweet[]> {
-  const after = BigInt(afterId);
-  const query = searchQuery(usernames, afterId);
+  const [after] = cursors
+    .map(({ afterId }) => BigInt(afterId))
+    .sort((a, b) => (a < b ? -1 : 1));
+  const query = searchQuery(cursors);
   const found = new Map<string, Tweet>();
   let cursor: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
