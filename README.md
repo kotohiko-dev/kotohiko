@@ -10,11 +10,11 @@ The name comes from Japanese: _koto_ (言) means "words", and _hiko_ (彦) comes
 
 ## How it works
 
-- Every 15 minutes, the Worker fetches your recent posts from X through [SocialData](https://socialdata.tools/) and posts the new ones to Bluesky.
+- Every 15 minutes, the Worker searches X through [SocialData](https://socialdata.tools/) for new posts by each user and posts them to Bluesky. One Worker can forward for several people.
 - It forwards your posts and your replies to yourself (threads). Reposts, quotes, and replies to other people are not forwarded.
 - Text, links, images, videos, GIFs, and link cards are carried over. Threads stay threads on Bluesky.
 - Videos longer than 3 minutes, or that Bluesky cannot process, are replaced with a link to the post on X.
-- On the first run it does not forward old posts. It starts from your latest post at that time.
+- Old posts are not forwarded. Each user starts from the moment they were added.
 - The forwarded posts are recorded in D1, so each post is forwarded only once.
 
 ## Deploy your own
@@ -24,11 +24,9 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 ### What you need
 
 - A [Cloudflare](https://dash.cloudflare.com/sign-up) account. The free plan is enough.
-- A [SocialData](https://socialdata.tools/) API key. SocialData charges $0.0002 per post returned, with no subscription.
-  At the default 15-minute interval, each run reads about 20 posts, so expect about $0.40 a day (about $12 a month).
-  To pay less, change `schedule` in `cloudflare.config.ts`, for example to `"0 * * * *"` (hourly).
-  Add credit to your SocialData account first. With no balance, SocialData rejects every request (HTTP 402).
-- A public X account. SocialData cannot read posts from protected accounts, so forwarding never starts for them.
+- A [SocialData](https://socialdata.tools/) API key, with credit on the account. With no balance, SocialData rejects every request (HTTP 402).
+  SocialData charges $0.0002 per post returned. Kotohiko only asks for new posts, so 10 posts a day cost about $0.06 a month.
+- A public X account. SocialData cannot read posts from protected accounts.
 - A Bluesky account and an [app password](https://bsky.app/settings/app-passwords) for it.
 - Node.js 26 or later.
 
@@ -48,33 +46,42 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
    npx cf auth login
    ```
 
-3. Create the D1 database, then apply the migrations with the database ID it prints.
+3. Create the D1 database and apply the migrations with the database ID it prints. Then create the Queue.
 
    ```sh
    npx cf d1 create --name kotohiko
    npx cf d1 migrations apply <DATABASE_ID>
+   npx cf queues create --queue-name kotohiko-jobs
    ```
 
-   `npx cf d1 list` shows the ID again if you need it.
+   `npx cf d1 list` shows the database ID again if you need it.
 
-4. Put your secrets in `.dev.vars`. Git ignores this file, so it is never committed.
+4. Put the Worker's secrets in `.dev.vars`, and your own account details in `user.env`. Git ignores both files.
 
    ```sh
-   touch .dev.vars && chmod 600 .dev.vars
+   touch .dev.vars user.env && chmod 600 .dev.vars user.env
+   echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .dev.vars
    ```
 
-   Open `.dev.vars` in an editor and fill in the values:
+   Open `.dev.vars` in an editor and add your SocialData API key:
 
    ```sh
    SOCIALDATA_API_KEY=your-socialdata-api-key
+   ```
+
+   Open `user.env` and fill in your accounts:
+
+   ```sh
    BSKY_HANDLE=you.bsky.social
    BSKY_APP_PASSWORD=xxxx-xxxx-xxxx-xxxx
+   X_USERNAME=you
    X_USER_ID=
    ```
 
-   `BSKY_APP_PASSWORD` is the app password, not your main Bluesky password.
+   `BSKY_APP_PASSWORD` is the app password, not your main Bluesky password. `X_USERNAME` is without `@`.
+   Keep `ENCRYPTION_KEY` safe: if it changes, stored app passwords can no longer be read.
 
-5. Find your numeric X user ID and add it as `X_USER_ID` in `.dev.vars`. Replace `<USERNAME>` with your X username (without `@`). The command reads the API key from `.dev.vars`, so the key stays out of your shell history.
+5. Find your numeric X user ID and add it as `X_USER_ID` in `user.env`. Replace `<USERNAME>` with your X username. The command reads the API key from `.dev.vars`, so the key stays out of your shell history.
 
    ```sh
    env -u SOCIALDATA_API_KEY node --env-file=.dev.vars -e 'fetch(`https://api.socialdata.tools/twitter/user/${process.argv[1]}`, { headers: { Authorization: `Bearer ${process.env.SOCIALDATA_API_KEY}` } }).then((r) => r.json()).then((u) => console.log(u.id_str ?? u))' <USERNAME>
@@ -88,8 +95,15 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    Later deploys keep the secrets, so `npm run deploy` is enough.
 
-The first run, within 15 minutes, records your latest X post as the starting point. Posts you make after that appear on Bluesky.
-If your X account has no posts yet, Kotohiko starts from your first post: that post is not forwarded, and the ones after it are.
+7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
+
+   ```sh
+   node --env-file=.dev.vars --env-file=user.env scripts/add-user.ts > add-user.json
+   npx cf d1 query <DATABASE_ID> --batch @add-user.json
+   rm add-user.json
+   ```
+
+That's it. Posts you make from now on appear on Bluesky within 15 minutes.
 
 To deploy automatically from GitHub Actions, see the Secrets section of [CONTRIBUTING.md](CONTRIBUTING.md).
 
