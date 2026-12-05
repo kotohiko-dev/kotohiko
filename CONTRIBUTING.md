@@ -18,8 +18,8 @@ Rules for branches, pull requests, releases, and deployment in this repository.
 
 - Fill in the PR template.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) prefixes in commit messages and PR titles (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `ci:`).
-- Merge only after the **CI** workflow (`npm run check` and `npm test`) passes.
-  This is not enforced by branch protection, so check it before merging.
+- `main` and `develop` are protected by a ruleset: a pull request, one approval from a code owner (see `.github/CODEOWNERS`), resolved review threads, and a passing **CI** check (`check-and-test`) are required.
+  Force pushes and branch deletion are blocked. Organization owners and repository admins can bypass the approval only when merging a pull request.
 
 ## Releases
 
