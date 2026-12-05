@@ -27,6 +27,8 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 - A [SocialData](https://socialdata.tools/) API key. SocialData charges $0.0002 per post returned, with no subscription.
   At the default 15-minute interval, each run reads about 20 posts, so expect about $0.40 a day (about $12 a month).
   To pay less, change `schedule` in `cloudflare.config.ts`, for example to `"0 * * * *"` (hourly).
+  Add credit to your SocialData account first. With no balance, SocialData rejects every request (HTTP 402).
+- A public X account. SocialData cannot read posts from protected accounts, so forwarding never starts for them.
 - A Bluesky account and an [app password](https://bsky.app/settings/app-passwords) for it.
 - Node.js 26 or later.
 
@@ -75,7 +77,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 5. Find your numeric X user ID and add it as `X_USER_ID` in `.dev.vars`. Replace `<USERNAME>` with your X username (without `@`). The command reads the API key from `.dev.vars`, so the key stays out of your shell history.
 
    ```sh
-   node --env-file=.dev.vars -e 'fetch(`https://api.socialdata.tools/twitter/user/${process.argv[1]}`, { headers: { Authorization: `Bearer ${process.env.SOCIALDATA_API_KEY}` } }).then((r) => r.json()).then((u) => console.log(u.id_str ?? u))' <USERNAME>
+   env -u SOCIALDATA_API_KEY node --env-file=.dev.vars -e 'fetch(`https://api.socialdata.tools/twitter/user/${process.argv[1]}`, { headers: { Authorization: `Bearer ${process.env.SOCIALDATA_API_KEY}` } }).then((r) => r.json()).then((u) => console.log(u.id_str ?? u))' <USERNAME>
    ```
 
 6. Deploy the Worker with the secrets.
