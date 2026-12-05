@@ -1,3 +1,5 @@
+import { xIdAt } from "../src/xid.ts";
+
 export type NewUser = {
   did: string;
   handle: string;
@@ -7,10 +9,6 @@ export type NewUser = {
 };
 
 export type Statement = { sql: string; params: string[] };
-
-export function xIdAt(ms: number): string {
-  return String((BigInt(ms) - 1288834974657n) << 22n);
-}
 
 export function addUserBatch(user: NewUser, now: number): Statement[] {
   if (!/^\d+$/.test(user.xUserId)) throw new Error("X_USER_ID must be numeric");

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { forwardUser } from "./forward.ts";
 import { type Job, poll } from "./poll.ts";
+import { web } from "./web.ts";
 
 export const app = new Hono<{ Bindings: Env }>();
 
@@ -29,6 +30,8 @@ app.get("/api/status", async (c) => {
     latest,
   });
 });
+
+app.route("/", web);
 
 export default {
   fetch: app.fetch,

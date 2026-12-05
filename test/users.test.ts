@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { beforeEach, expect, test } from "vitest";
-import { addUserBatch, type NewUser, xIdAt } from "../scripts/users.ts";
+import { addUserBatch, type NewUser } from "../scripts/users.ts";
+import { xIdAt } from "../src/xid.ts";
 
 const user: NewUser = {
   did: "did:plc:me",

@@ -51,3 +51,23 @@ export async function searchTweetsAfter(
     BigInt(a.id_str) < BigInt(b.id_str) ? -1 : 1,
   );
 }
+
+export type Profile = {
+  id_str: string;
+  screen_name: string;
+  description: string | null;
+  protected: boolean | null;
+};
+
+export async function fetchProfile(
+  env: Env,
+  username: string,
+): Promise<Profile | null> {
+  const res = await fetch(
+    `https://api.socialdata.tools/twitter/user/${encodeURIComponent(username)}`,
+    { headers: { Authorization: `Bearer ${env.SOCIALDATA_API_KEY}` } },
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`SocialData ${res.status}: ${await res.text()}`);
+  return res.json();
+}

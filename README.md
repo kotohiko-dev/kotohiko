@@ -61,6 +61,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
    ```sh
    touch .dev.vars user.env && chmod 600 .dev.vars user.env
    echo "ENCRYPTION_KEY=$(openssl rand -base64 32)" >> .dev.vars
+   echo "SESSION_SECRET=$(openssl rand -base64 32)" >> .dev.vars
    ```
 
    Open `.dev.vars` in an editor and add your SocialData API key:
@@ -103,16 +104,23 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
    rm add-user.json
    ```
 
+   You can also open your Worker's URL (`https://kotohiko.<your-subdomain>.workers.dev`), sign in with Bluesky, and verify your X account there.
+
 That's it. Posts you make from now on appear on Bluesky within 15 minutes.
+
+Anyone who can open your Worker's URL can sign up. To keep it to yourself, put the whole Worker behind Cloudflare Access (see [Status page](#status-page)), or set `BETA_LIMIT` in `cloudflare.config.ts` to `1` so everyone else only joins a waitlist.
 
 To deploy automatically from GitHub Actions, see the Secrets section of [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Status page
 
-`GET /api/status` returns the last seen X post ID, the number of forwarded posts, and the latest five.
+`GET /api/status` returns the number of users by status, the number of forwarded posts, and the latest five.
 
 It is protected by [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/). Open it in a browser and sign in. Requests that did not pass Access get `401`.
-To set it up, open the Worker in the Cloudflare dashboard, go to **Access**, select **Protect this Worker behind Access** with **All traffic**, and allow only your own email address.
+To set it up, open the Worker in the Cloudflare dashboard, go to **Access**, select **Protect this Worker behind Access**, and allow only your own email address:
+
+- Just for you: protect **All traffic**. The sign-in page is then private too.
+- Open sign-up (like the hosted beta): protect only the path `/api/*`, so anyone can reach the sign-in page.
 
 ## Stack
 
