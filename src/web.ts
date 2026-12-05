@@ -18,6 +18,7 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
+import { privacy, terms } from "./legal.ts";
 
 type Env2 = { Bindings: Env; Variables: { account: Account } };
 
@@ -488,6 +489,36 @@ const STYLE = html`<style>
   footer a {
     color: var(--faint);
   }
+  .prose {
+    max-width: 65ch;
+  }
+  .prose h2 {
+    margin: 32px 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .prose p,
+  .prose li {
+    color: #d0d6e0;
+    text-wrap: pretty;
+  }
+  .prose ul {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .prose ul + p,
+  .prose p + ul {
+    margin-top: 12px;
+  }
+  .prose li + li {
+    margin-top: 6px;
+  }
+  .prose .lead {
+    margin-top: 8px;
+    color: var(--muted);
+  }
   @media (max-width: 480px) {
     .bar {
       padding: 12px 16px;
@@ -572,7 +603,9 @@ const page = (title: string, side: Body, body: Body, wide = false) =>
         <main class="${wide ? "wide" : ""}">${body}</main>
         <footer>
           Kotohiko is open source (MIT) ·
-          <a href="${REPO}">Source on GitHub</a>
+          <a href="${REPO}">Source on GitHub</a> ·
+          <a href="/terms">Terms</a> ·
+          <a href="/privacy">Privacy</a>
         </footer>
       </body>
     </html>`;
@@ -619,6 +652,10 @@ const signInPage = (error?: string) =>
           <button class="primary block" type="submit">
             Sign in with Bluesky
           </button>
+          <p class="help">
+            By signing in, you agree to the <a href="/terms">Terms</a> and the
+            <a href="/privacy">Privacy Policy</a>.
+          </p>
         </div>
       </form>
       <ol class="steps">
@@ -785,6 +822,16 @@ async function dashboard(c: Context<Env2>, error?: string) {
 export const web = new Hono<Env2>();
 
 const sameOrigin = csrf();
+
+const legalSide = html`<a href="/">Sign in</a><a href="${REPO}">GitHub</a>`;
+
+web.get("/terms", (c) =>
+  c.html(page("Terms of Service · Kotohiko", legalSide, terms, true)),
+);
+
+web.get("/privacy", (c) =>
+  c.html(page("Privacy Policy · Kotohiko", legalSide, privacy, true)),
+);
 
 web.get("/", async (c) => {
   const did = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
