@@ -90,11 +90,14 @@ GitHub Actions variables:
 
 Secrets the Worker reads at runtime are set with `npx wrangler secret put <NAME> --name kotohiko`, not in GitHub. `cf` cannot set a single secret yet.
 
-| Secret               | Value                                                             |
-| -------------------- | ----------------------------------------------------------------- |
-| `X_USER_ID`          | Your numeric X user ID                                            |
-| `SOCIALDATA_API_KEY` | Your [SocialData](https://socialdata.tools/) API key              |
-| `BSKY_HANDLE`        | Your Bluesky handle, e.g. `you.bsky.social`                       |
-| `BSKY_APP_PASSWORD`  | A Bluesky [app password](https://bsky.app/settings/app-passwords) |
+| Secret               | Value                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `SOCIALDATA_API_KEY` | Your [SocialData](https://socialdata.tools/) API key                                       |
+| `ENCRYPTION_KEY`     | A random 32-byte key in base64 (`openssl rand -base64 32`). Encrypts users' app passwords. |
+
+Users and their Bluesky app passwords are stored in D1 (`users`), not in secrets.
+Changing `ENCRYPTION_KEY` makes every stored app password unreadable.
+
+The Worker also needs the Queue `kotohiko-jobs` (binding `QUEUE`). Create it once with `npx cf queues create --queue-name kotohiko-jobs`.
 
 List each new one here when you add it.
