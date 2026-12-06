@@ -98,8 +98,10 @@ export const privacy = html`<article class="prose">
     </li>
   </ul>
   <p>
-    We do not store the text, images, or videos of your posts. They pass
-    through Kotohiko on their way from X to Bluesky.
+    We do not keep the text, images, or videos of your posts. On their way from
+    X to Bluesky, the text and media links of new posts wait in a Cloudflare
+    queue until they are forwarded, usually for a few minutes. Messages that
+    cannot be processed are dropped after at most 4 days.
   </p>
 
   <h2>Cookies</h2>
@@ -113,7 +115,8 @@ export const privacy = html`<article class="prose">
   <ul>
     <li>
       <b>Cloudflare</b> runs the service and stores the data above (Cloudflare
-      Workers and D1). Cloudflare also keeps request logs.
+      Workers and D1), holds new posts briefly in a queue (Cloudflare Queues),
+      and keeps request logs.
     </li>
     <li>
       <b>SocialData</b> reads your public posts on X for us. It receives your X
