@@ -14,7 +14,7 @@ Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
 ## Architecture
 
-![Kotohiko architecture: SocialData reads my X posts, Cron Triggers start Kotohiko on Cloudflare every 15 minutes, posts go to Bluesky, forwarded posts are recorded in D1, GitHub Actions deploys with cf, and Cloudflare Access lets only me open /api/status](docs/architecture.svg)
+![Kotohiko architecture: every 15 minutes the Kotohiko Worker on Cloudflare searches users' X posts through SocialData, queues one job per user on Cloudflare Queue, consumes each job to post to Bluesky with that user's app password, and records it in D1, while people use kotohiko.com, Cloudflare Access guards /api/status for the maintainer, and GitHub Actions tests, migrates, and deploys](docs/architecture.svg)
 
 ## How it works
 
