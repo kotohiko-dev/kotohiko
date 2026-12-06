@@ -128,7 +128,7 @@ It is protected by [Cloudflare Access](https://developers.cloudflare.com/workers
 To set it up, open the Worker in the Cloudflare dashboard, go to **Access**, select **Protect this Worker behind Access**, and allow only your own email address:
 
 - Just for you: protect **All traffic**. The sign-in page is then private too.
-- Open sign-up (like the hosted beta): protecting the Worker always covers all of it, so instead add a self-hosted Access application (**Zero Trust → Access → Applications**) for the path `/api/*` on each hostname of the Worker, so anyone can reach the sign-in page.
+- Open sign-up (like the hosted beta): protecting the Worker always covers all of it, so instead add a self-hosted Access application (**Zero Trust → Access → Applications**) for the path `/api/*` on each hostname of the Worker. Then remove the Worker-level protection (**Protect this Worker behind Access**), or it keeps covering `/` and visitors still have to sign in before they can reach sign-up.
 
 ## Stack
 
