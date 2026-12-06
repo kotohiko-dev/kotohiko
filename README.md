@@ -2,7 +2,7 @@
 
 # Kotohiko
 
-A Cloudflare Worker that forwards your own posts on X to Bluesky.
+Forwards your own posts on X to Bluesky automatically. Use the free hosted beta at [kotohiko.com](https://kotohiko.com), or run your own copy on Cloudflare Workers.
 
 The name comes from Japanese: _koto_ (言) means "words", and _hiko_ (彦) comes from _yamabiko_ (山彦), the spirit of the mountains that sends your voice back as an echo. Your words, echoed on another network.
 
@@ -18,7 +18,7 @@ Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
 ## How it works
 
-- Every 15 minutes, the Worker searches X through [SocialData](https://socialdata.tools/) for new posts by each user and posts them to Bluesky. One Worker can forward for several people.
+- Every 15 minutes, the Worker searches X through [SocialData](https://socialdata.tools/) for new posts by all users at once, then puts one message per user on a Cloudflare Queue. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
 - It forwards your posts and your replies to yourself (threads). Reposts, quotes, and replies to other people are not forwarded.
 - Text, links, images, videos, GIFs, and link cards are carried over. Threads stay threads on Bluesky.
 - Videos longer than 3 minutes, or that Bluesky cannot process, are replaced with a link to the post on X.
@@ -31,7 +31,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
 ### What you need
 
-- A [Cloudflare](https://dash.cloudflare.com/sign-up) account. The free plan is enough.
+- A [Cloudflare](https://dash.cloudflare.com/sign-up) account. The free plan is enough: Workers, D1, and Queues all have free tiers.
 - A [SocialData](https://socialdata.tools/) API key, with credit on the account. With no balance, SocialData rejects every request (HTTP 402).
   SocialData charges $0.0002 per post returned. Kotohiko only asks for new posts, so 10 posts a day cost about $0.06 a month.
 - A public X account. SocialData cannot read posts from protected accounts.
@@ -102,7 +102,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
    npm run deploy -- --secrets-file .dev.vars
    ```
 
-   Later deploys keep the secrets, so `npm run deploy` is enough.
+   Later deploys keep the secrets, so `npm run deploy` is enough. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
 
 7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
 
@@ -132,7 +132,7 @@ To set it up, open the Worker in the Cloudflare dashboard, go to **Access**, sel
 
 ## Stack
 
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/) with Cron Triggers and [D1](https://developers.cloudflare.com/d1/)
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/) with Cron Triggers, [D1](https://developers.cloudflare.com/d1/), and [Queues](https://developers.cloudflare.com/queues/)
 - TypeScript and [Hono](https://hono.dev/)
 - [Vitest](https://vitest.dev/) with the [Workers Vitest integration](https://developers.cloudflare.com/workers/testing/vitest-integration/)
 - [Biome](https://biomejs.dev/)
