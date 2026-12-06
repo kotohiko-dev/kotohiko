@@ -6,6 +6,7 @@ export default defineConfig({
     name: "kotohiko",
     compatibilityDate: "2026-12-01",
     entrypoint: "src/index.ts",
+    domains: process.env.KOTOHIKO_DOMAIN ? [process.env.KOTOHIKO_DOMAIN] : [],
     observability: {
       enabled: true,
     },

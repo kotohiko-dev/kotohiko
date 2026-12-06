@@ -84,9 +84,10 @@ GitHub Actions secrets:
 
 GitHub Actions variables:
 
-| Variable         | Used by | Value                                               |
-| ---------------- | ------- | --------------------------------------------------- |
-| `D1_DATABASE_ID` | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`) |
+| Variable          | Used by | Value                                                                                                |
+| ----------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `D1_DATABASE_ID`  | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`)                                                  |
+| `KOTOHIKO_DOMAIN` | Deploy  | Optional. A custom domain in your Cloudflare account to attach the Worker to, such as `kotohiko.com` |
 
 Secrets the Worker reads at runtime are not in GitHub. Upload them with `npm run deploy -- --secrets-file .dev.vars`, or set one with `npx wrangler secret put <NAME> --name kotohiko`.
 
@@ -111,8 +112,9 @@ The single-user version read `X_USER_ID`, `BSKY_HANDLE`, and `BSKY_APP_PASSWORD`
 
 1. Create the Queue: `npx cf queues create --queue-name kotohiko-jobs`.
 2. Put `ENCRYPTION_KEY` and `SESSION_SECRET` (each `openssl rand -base64 32`) and `SOCIALDATA_API_KEY` in `.dev.vars`, and set both new secrets on the Worker: `npx wrangler secret put ENCRYPTION_KEY --name kotohiko` and `npx wrangler secret put SESSION_SECRET --name kotohiko`.
-3. Release. The Deploy workflow applies `0003_users.sql` and deploys. Until step 4, no one is forwarded, and nothing is lost.
-4. Add yourself as in the README's "Add yourself as a user" step. Because the old `state.last_id` exists, you start from it, so posts made since the release are forwarded too. Existing `posts` are assigned to you, so replies to them stay threaded.
-5. Check `/api/status`: `users` shows `{ "active": 1 }`.
-6. To open sign-up, change the Worker's Access application from **All traffic** to the path `/api/*` only.
-7. Remove the old secrets: `npx wrangler secret delete X_USER_ID --name kotohiko` (and `BSKY_HANDLE`, `BSKY_APP_PASSWORD`).
+3. Before releasing, add an Access application for `kotohiko.com` with the same policy as the Worker's current one (**All traffic**, only you), and set the repository variable `KOTOHIKO_DOMAIN` to `kotohiko.com`. The release attaches the Worker to that domain, and without Access, sign-up and `/api/status` would open there at once. Until step 7, shared `kotohiko.com` links show no preview card, because crawlers get the Access challenge instead of `/` and `/og.jpg`. This is expected: opening `/` to crawlers would also open sign-up.
+4. Release. The Deploy workflow applies `0003_users.sql` and deploys. Until step 5, no one is forwarded, and nothing is lost.
+5. Add yourself as in the README's "Add yourself as a user" step. Because the old `state.last_id` exists, you start from it, so posts made since the release are forwarded too. Existing `posts` are assigned to you, so replies to them stay threaded.
+6. Check `/api/status`: `users` shows `{ "active": 1 }`.
+7. To open sign-up, change both Access applications (the `workers.dev` one and `kotohiko.com`) from **All traffic** to the path `/api/*` only.
+8. Remove the old secrets: `npx wrangler secret delete X_USER_ID --name kotohiko` (and `BSKY_HANDLE`, `BSKY_APP_PASSWORD`).

@@ -108,7 +108,7 @@ const proofPair = html`<figure class="proof">
   </figure>
 </figure>`;
 
-export const landingPage = (error?: string) =>
+export const landingPage = (origin: string, error?: string) =>
   page(
     "Kotohiko · Forward your X posts to Bluesky",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
@@ -191,4 +191,5 @@ export const landingPage = (error?: string) =>
         <a class="primary button-link" href="#signin">Sign in with Bluesky</a>
       </section>`,
     "landing",
+    origin,
   );

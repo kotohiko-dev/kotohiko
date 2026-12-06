@@ -20,7 +20,7 @@ import {
 import { landingPage } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
-import { proof } from "./proof.ts";
+import { og, proof } from "./proof.ts";
 
 type Env2 = { Bindings: Env; Variables: { account: Account } };
 
@@ -202,6 +202,17 @@ web.get("/favicon.svg", (c) =>
   }),
 );
 
+web.get("/og.jpg", (c) =>
+  c.body(
+    Uint8Array.from(atob(og), (ch) => ch.charCodeAt(0)),
+    200,
+    {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=86400",
+    },
+  ),
+);
+
 web.get("/proof/:file", (c) => {
   const name = c.req.param("file").replace(/\.webp$/, "");
   if (!c.req.param("file").endsWith(".webp") || !Object.hasOwn(proof, name)) {
@@ -227,7 +238,7 @@ web.get("/", async (c) => {
   if (did && (await findAccount(c.env, did))) {
     return c.redirect("/dashboard");
   }
-  return c.html(landingPage());
+  return c.html(landingPage(new URL(c.req.url).origin));
 });
 
 web.post("/login", sameOrigin, async (c) => {
@@ -240,6 +251,7 @@ web.post("/login", sameOrigin, async (c) => {
   } catch {
     return c.html(
       landingPage(
+        new URL(c.req.url).origin,
         "Bluesky did not accept that handle and app password. Check both and try again.",
       ),
       401,

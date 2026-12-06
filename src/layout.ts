@@ -748,11 +748,26 @@ export const ARROW = html`<svg
 export const alert = (error?: string) =>
   error ? html`<p class="alert" role="alert">${error}</p>` : "";
 
+const social = (title: string, origin: string) =>
+  html`<meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kotohiko" />
+    <meta property="og:title" content="${title}" />
+    <meta
+      property="og:description"
+      content="Your new X posts, forwarded to Bluesky within 15 minutes. Free and open source."
+    />
+    <meta property="og:url" content="${origin}/" />
+    <meta property="og:image" content="${origin}/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />`;
+
 export const page = (
   title: string,
   side: Body,
   body: Body,
   width: "" | "wide" | "landing" = "",
+  origin?: string,
 ) =>
   html`<!doctype html>
     <html lang="en">
@@ -766,6 +781,7 @@ export const page = (
         />
         <title>${title}</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+${origin ? social(title, origin) : ""}
         ${STYLE}
       </head>
       <body>
