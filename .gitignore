@@ -9,6 +9,7 @@ npm-debug.log*
 .dev.vars
 user.env
 add-user.json
+add-user.err
 
 # macOS-specific files
 .DS_Store

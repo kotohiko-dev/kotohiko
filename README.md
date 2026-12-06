@@ -8,7 +8,7 @@ The name comes from Japanese: _koto_ (言) means "words", and _hiko_ (彦) comes
 
 ## Use it
 
-A free hosted beta is opening soon at [kotohiko.com](https://kotohiko.com), with a limited number of spots: sign in with a Bluesky app password, prove your X account with a code in your bio, and your new posts start appearing on Bluesky. See the [Terms](src/legal.ts) and the [Privacy Policy](src/legal.ts) for what it stores.
+The free hosted beta is open at [kotohiko.com](https://kotohiko.com), with a limited number of spots. Sign in with a Bluesky app password, prove your X account with a code in your bio, and your new posts start appearing on Bluesky. When the spots are full, you join a waitlist: forwarding starts when a spot opens, and posts made while you wait are not forwarded. See the [Terms](https://kotohiko.com/terms) and the [Privacy Policy](https://kotohiko.com/privacy) for what it stores.
 
 Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
@@ -22,7 +22,7 @@ Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 - It forwards your posts and your replies to yourself (threads). Reposts, quotes, and replies to other people are not forwarded.
 - Text, links, images, videos, GIFs, and link cards are carried over. Threads stay threads on Bluesky.
 - Videos longer than 3 minutes, or that Bluesky cannot process, are replaced with a link to the post on X.
-- Old posts are not forwarded. Each user starts from the moment they were added.
+- Old posts are not forwarded. Forwarding starts from the moment a user becomes active: when they verify their X account, when they leave the waitlist, or when they resume after a pause.
 - The forwarded posts are recorded in D1, so each post is forwarded only once.
 
 ## Deploy your own
