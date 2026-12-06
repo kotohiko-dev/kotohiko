@@ -510,23 +510,29 @@ export const STYLE = html`<style>
   .plate label {
     display: block;
   }
-  .proof:has(.from:hover) .from {
+  .proof:has(.from:hover) .from,
+  .proof:has(#front-x:checked) .from {
     z-index: 2;
     transform: translate(-6px, -6px);
   }
-  .proof:has(.from:hover) .to {
+  .proof:has(.from:hover) .to,
+  .proof:has(#front-x:checked) .to {
     transform: translate(10px, 10px);
     opacity: 0.6;
   }
-  @media (hover: none) {
-    .proof:has(#front-x:checked) .from {
-      z-index: 2;
-      transform: translate(-6px, -6px);
-    }
-    .proof:has(#front-x:checked) .to {
-      transform: translate(10px, 10px);
-      opacity: 0.6;
-    }
+  .proof > input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .proof:has(#front-x:focus-visible) .from img,
+  .proof:has(#front-bluesky:focus-visible) .to img {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
     .plate {

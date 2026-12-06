@@ -73,8 +73,19 @@ const dashboard = html`<figure class="demo">
 </figure>`;
 
 const proofPair = html`<figure class="proof">
-  <input type="radio" name="front" id="front-x" hidden />
-  <input type="radio" name="front" id="front-bluesky" hidden checked />
+  <input
+    type="radio"
+    name="front"
+    id="front-x"
+    aria-label="Show the post on X in front"
+  />
+  <input
+    type="radio"
+    name="front"
+    id="front-bluesky"
+    aria-label="Show the post on Bluesky in front"
+    checked
+  />
   <figure class="plate from">
     <figcaption>On X · 12:29 AM</figcaption>
     <label for="front-x"><img
