@@ -43,6 +43,20 @@ describe("isTarget", () => {
 });
 
 describe("toPost", () => {
+  test("removes t.co links and the spaces before them", () => {
+    expect(
+      toPost(tweet({ full_text: "a  https://t.co/x1 b\nhttps://t.co/y2" }))
+        .text,
+    ).toBe("a b");
+  });
+
+  test("handles long runs of spaces in linear time", () => {
+    const started = performance.now();
+    const post = toPost(tweet({ full_text: `a${" ".repeat(100_000)}b` }));
+    expect(performance.now() - started).toBeLessThan(200);
+    expect(post.text.startsWith("a")).toBe(true);
+  });
+
   test("expands t.co links into link facets with byte offsets", () => {
     const post = toPost(
       tweet({
