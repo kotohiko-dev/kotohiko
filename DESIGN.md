@@ -331,7 +331,7 @@ The first row of the dashboard panel reads "X @user → Bluesky @handle": each e
 
 ### Proof Plates (signature)
 
-Two real screenshots of the same post, staggered and overlapping. Each plate is 76% of the proof column (84% at 900px and below); the X plate sits top-left with its caption above, the Bluesky plate sits bottom-right, pulled up over the first by -20% (-24% at 900px, -14% at 600px), with its caption below and right-aligned. Each image has a 10px corner and a strong hairline frame; the front plate is cut free by an 8px ground-colour outline instead of a shadow. Captions are faint 12px and name the network and its timestamp ("On X · 12:29 AM", "On Bluesky · 12:30 AM, forwarded by Kotohiko"), so the minute between them is the proof. At 600px and below each image crops to 16/9 from the top, keeping author, text and the top of the media.
+Two real screenshots of the same post, staggered and overlapping. Each plate is 76% of the proof column (84% at 900px and below); the X plate sits top-left with its caption above, the Bluesky plate sits bottom-right, pulled up over the first by -20% (-24% at 900px, -14% at 600px), with its caption below and right-aligned. Each image has a 10px corner and a strong hairline frame; both images carry an 8px ground-colour outline instead of a shadow, which cuts whichever plate is in front free of the one behind. Bluesky is in front by default; hovering the X plate brings it forward: X moves 6px up-left, Bluesky moves 10px down-right and fades to 60%, over 420ms with `cubic-bezier(0.22, 1, 0.36, 1)`, and the layers swap 140ms in, mid-motion. Under reduced motion the layers swap without movement. Captions are faint 12px and name the network and its timestamp ("On X · 12:29 AM", "On Bluesky · 12:30 AM, forwarded by Kotohiko"), so the minute between them is the proof. At 600px and below each image crops to 16/9 from the top, keeping author, text and the top of the media.
 
 ### Example Panel
 
@@ -369,7 +369,7 @@ The top bar is the only navigation: the mark plus "Kotohiko" wordmark as a home 
 - **Do** separate overlapping surfaces with an 8px ground-colour outline and a hairline frame.
 - **Do** open each landing section with a full-width hairline and a 24px sentence-case title.
 - **Do** caption real screenshots with network and timestamp, and label example data as example data.
-- **Do** keep transitions to 120ms ease-out on colour and border, and stop the Live pulse under `prefers-reduced-motion`.
+- **Do** keep transitions to 120ms ease-out on colour and border (the proof plates' 420ms swap is the one exception), and stop the Live pulse under `prefers-reduced-motion`.
 - **Do** keep pages self-contained: inline CSS, inline SVG, and rasters only when they are real evidence served by the Worker.
 
 ### Don't:

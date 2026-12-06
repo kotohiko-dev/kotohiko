@@ -496,9 +496,29 @@ export const STYLE = html`<style>
     width: 76%;
     margin: 0;
   }
-  .plate.to {
+  .plate {
     position: relative;
+    transition:
+      transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      z-index 0s linear 140ms;
+  }
+  .plate.to {
+    z-index: 1;
     margin: -20% 0 0 auto;
+  }
+  .proof:has(.from:hover) .from {
+    z-index: 2;
+    transform: translate(-6px, -6px);
+  }
+  .proof:has(.from:hover) .to {
+    transform: translate(10px, 10px);
+    opacity: 0.6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plate {
+      transition: none;
+    }
   }
   .plate img {
     display: block;
@@ -508,7 +528,7 @@ export const STYLE = html`<style>
     border-radius: 10px;
     background: #000;
   }
-  .plate.to img {
+  .plate img {
     outline: 8px solid var(--bg);
   }
   .plate figcaption,
