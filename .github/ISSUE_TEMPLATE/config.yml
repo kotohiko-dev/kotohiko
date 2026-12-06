@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/kotohiko-dev/kotohiko/discussions/categories/q-a
+    about: Questions about using or self-hosting Kotohiko
+  - name: Share an idea
+    url: https://github.com/kotohiko-dev/kotohiko/discussions/categories/ideas
+    about: Talk about an idea before it becomes a feature request
+  - name: Report a security problem
+    url: https://github.com/kotohiko-dev/kotohiko/security/advisories/new
+    about: Report vulnerabilities privately, not in a public issue
