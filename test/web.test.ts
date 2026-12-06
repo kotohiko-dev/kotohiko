@@ -288,3 +288,27 @@ test("the terms and privacy pages are public and linked from sign-in", async () 
   expect(start).toContain('href="/terms"');
   expect(start).toContain('href="/privacy"');
 });
+
+test("every page links the favicon, which is served as SVG", async () => {
+  const page = await (await get("/")).text();
+  expect(page).toContain('href="/favicon.svg"');
+  const res = await get("/favicon.svg");
+  expect(res.status).toBe(200);
+  expect(res.headers.get("Content-Type")).toBe("image/svg+xml");
+  expect(await res.text()).toContain("<svg");
+});
+
+test("the landing page serves its proof screenshots", async () => {
+  const page = await (await get("/")).text();
+  expect(page).toContain("Post on X.");
+  for (const name of ["x", "bluesky"]) {
+    expect(page).toContain(`/proof/${name}.webp`);
+    const res = await get(`/proof/${name}.webp`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("image/webp");
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    expect(new TextDecoder().decode(bytes.slice(8, 12))).toBe("WEBP");
+  }
+  expect((await get("/proof/other.webp")).status).toBe(404);
+  expect((await get("/proof/constructor.webp")).status).toBe(404);
+});

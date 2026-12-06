@@ -1,0 +1,194 @@
+import { html } from "hono/html";
+import { ARROW, alert, page, REPO } from "./layout.ts";
+
+const signInForm = (error?: string) => html`<form
+  method="post"
+  action="/login"
+  class="hero-form"
+  id="signin"
+>
+  ${alert(error)}
+  <div class="fields">
+    <label
+      >Bluesky handle
+      <input
+        type="text"
+        name="handle"
+        autocomplete="username"
+        autocapitalize="none"
+        spellcheck="false"
+        placeholder="you.bsky.social"
+        required
+    /></label>
+    <label
+      >Bluesky app password
+      <input
+        type="password"
+        name="password"
+        autocomplete="current-password"
+        aria-describedby="password-help"
+        required
+    /></label>
+    <p class="help" id="password-help">
+      Create one in
+      <a href="https://bsky.app/settings/app-passwords"
+        >Bluesky settings → App passwords</a
+      >. Do not use your main password. Kotohiko stores the app password
+      encrypted, and you can revoke it in Bluesky at any time.
+    </p>
+    <button class="primary block" type="submit">Sign in with Bluesky</button>
+    <p class="help">
+      Free beta with a limited number of spots. When it is full, you join a
+      waitlist. By signing in, you agree to the <a href="/terms">Terms</a> and
+      the <a href="/privacy">Privacy Policy</a>.
+    </p>
+  </div>
+</form>`;
+
+const dashboard = html`<figure class="demo">
+  <div class="panel">
+    <div class="row head">
+      <span class="demo-title">Forwarding is on</span>
+      <span class="pill live"><span class="dot"></span>Live</span>
+    </div>
+    <div class="row">
+      <div class="route">
+        <div class="end"><span class="k">X</span><b>@you</b></div>
+        ${ARROW}
+        <div class="end">
+          <span class="k">Bluesky</span><b>@you.bsky.social</b>
+        </div>
+      </div>
+    </div>
+    <dl class="row">
+      <dt>Posts forwarded so far</dt>
+      <dd>128</dd>
+    </dl>
+    <dl class="row">
+      <dt>Checks for new posts</dt>
+      <dd>Every 15 minutes</dd>
+    </dl>
+  </div>
+  <figcaption class="demo-note">Your dashboard, with example values.</figcaption>
+</figure>`;
+
+const proofPair = html`<figure class="proof">
+  <input
+    type="radio"
+    name="front"
+    id="front-x"
+    aria-label="Show the post on X in front"
+  />
+  <input
+    type="radio"
+    name="front"
+    id="front-bluesky"
+    aria-label="Show the post on Bluesky in front"
+    checked
+  />
+  <figure class="plate from">
+    <figcaption>On X · 12:29 AM</figcaption>
+    <label for="front-x"><img
+      src="/proof/x.webp"
+      width="640"
+      height="532"
+      alt="A post on X: Here's the breakdown, with an architecture diagram of Kotohiko"
+      loading="eager"
+    /></label>
+  </figure>
+  <figure class="plate to">
+    <label for="front-bluesky"><img
+      src="/proof/bluesky.webp"
+      width="640"
+      height="509"
+      alt="The same post on Bluesky, with the same text and image, posted one minute later"
+      loading="eager"
+    /></label>
+    <figcaption>On Bluesky · 12:30 AM, forwarded by Kotohiko</figcaption>
+  </figure>
+</figure>`;
+
+export const landingPage = (error?: string) =>
+  page(
+    "Kotohiko · Forward your X posts to Bluesky",
+    html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
+      ><a href="#signin">Sign in</a>`,
+    html`<section class="hero">
+        <div class="hero-head">
+          <h1 class="display">Post on X.<br />It's on Bluesky too.</h1>
+          <p class="lead">
+            Kotohiko forwards your new X posts to Bluesky within 15 minutes,
+            with threads, images, videos, and link cards.
+          </p>
+        </div>
+        ${proofPair} ${signInForm(error)}
+      </section>
+
+      <section class="band" aria-labelledby="carry-heading">
+        <h2 class="section-title" id="carry-heading">What carries over</h2>
+        <div class="columns">
+          <div>
+            <h3>Forwarded as they are</h3>
+            <ul class="ticks">
+              <li>Text and links</li>
+              <li>Threads, kept as threads</li>
+              <li>Images, videos, and GIFs</li>
+              <li>A link card for the first link, when there is no media</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not forwarded</h3>
+            <ul class="ticks muted">
+              <li>Reposts and quotes</li>
+              <li>Replies to other people</li>
+              <li>Posts from before you signed up</li>
+              <li>
+                Videos over 3 minutes, or that Bluesky cannot process, become a
+                link to the post on X
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="how-heading">
+        <h2 class="section-title" id="how-heading">How it works</h2>
+        <div class="columns">
+          <ol class="steps wide-steps">
+            <li>Sign in with a Bluesky app password.</li>
+            <li>Prove your X account with a code in your bio.</li>
+            <li>
+              Post on X as usual. New public posts appear on Bluesky within 15
+              minutes.
+            </li>
+          </ol>
+          ${dashboard}
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="trust-heading">
+        <h2 class="section-title" id="trust-heading">Your accounts stay yours</h2>
+        <div class="columns">
+          <p>
+            Kotohiko never asks for your X password or your main Bluesky
+            password. It stores your Bluesky app password encrypted, and you
+            can revoke it in Bluesky at any time. Pause or delete your account
+            on your dashboard whenever you like.
+            <a href="/privacy">What we store</a>
+          </p>
+          <p>
+            Kotohiko is open source under the MIT license. Read the code, or run
+            your own copy on Cloudflare.
+            <a href="${REPO}">Source on GitHub</a> ·
+            <a href="${REPO}#deploy-your-own">Deploy your own</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="band closing">
+        <h2 class="section-title">Start forwarding</h2>
+        <p class="lead">One sign-in, then nothing to do.</p>
+        <a class="primary button-link" href="#signin">Sign in with Bluesky</a>
+      </section>`,
+    "landing",
+  );
