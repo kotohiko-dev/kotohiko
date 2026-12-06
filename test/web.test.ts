@@ -274,3 +274,17 @@ test("a deleted account's cookie does not sign in as a later account", async () 
   const res = await get("/dashboard", old);
   expect(res.headers.get("Location")).toBe("/");
 });
+
+test("the terms and privacy pages are public and linked from sign-in", async () => {
+  for (const [path, heading] of [
+    ["/terms", "Terms of Service"],
+    ["/privacy", "Privacy Policy"],
+  ]) {
+    const res = await get(path);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain(heading);
+  }
+  const start = await (await get("/")).text();
+  expect(start).toContain('href="/terms"');
+  expect(start).toContain('href="/privacy"');
+});

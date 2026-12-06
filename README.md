@@ -4,6 +4,12 @@ A Cloudflare Worker that forwards your own posts on X to Bluesky.
 
 The name comes from Japanese: _koto_ (言) means "words", and _hiko_ (彦) comes from _yamabiko_ (山彦), the spirit of the mountains that sends your voice back as an echo. Your words, echoed on another network.
 
+## Use it
+
+A free hosted beta is opening soon, with a limited number of spots: sign in with a Bluesky app password, prove your X account with a code in your bio, and your new posts start appearing on Bluesky. See the [Terms](src/legal.ts) and the [Privacy Policy](src/legal.ts) for what it stores.
+
+Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
+
 ## Architecture
 
 ![Kotohiko architecture: SocialData reads my X posts, Cron Triggers start Kotohiko on Cloudflare every 15 minutes, posts go to Bluesky, forwarded posts are recorded in D1, GitHub Actions deploys with cf, and Cloudflare Access lets only me open /api/status](docs/architecture.svg)
