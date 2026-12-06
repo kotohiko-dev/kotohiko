@@ -79,7 +79,9 @@ export function toPost(
     text = text.replaceAll(url, expanded_url);
   }
   text = text
-    .replace(/\s*https:\/\/t\.co\/\w+/g, "")
+    .split(/https:\/\/t\.co\/\w+/)
+    .map((part, i, parts) => (i < parts.length - 1 ? part.trimEnd() : part))
+    .join("")
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&amp;", "&")
