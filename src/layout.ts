@@ -507,6 +507,9 @@ export const STYLE = html`<style>
     z-index: 1;
     margin: -20% 0 0 auto;
   }
+  .plate label {
+    display: block;
+  }
   .proof:has(.from:hover) .from {
     z-index: 2;
     transform: translate(-6px, -6px);
@@ -514,6 +517,16 @@ export const STYLE = html`<style>
   .proof:has(.from:hover) .to {
     transform: translate(10px, 10px);
     opacity: 0.6;
+  }
+  @media (hover: none) {
+    .proof:has(#front-x:checked) .from {
+      z-index: 2;
+      transform: translate(-6px, -6px);
+    }
+    .proof:has(#front-x:checked) .to {
+      transform: translate(10px, 10px);
+      opacity: 0.6;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .plate {

@@ -73,24 +73,26 @@ const dashboard = html`<figure class="demo">
 </figure>`;
 
 const proofPair = html`<figure class="proof">
+  <input type="radio" name="front" id="front-x" hidden />
+  <input type="radio" name="front" id="front-bluesky" hidden checked />
   <figure class="plate from">
     <figcaption>On X · 12:29 AM</figcaption>
-    <img
+    <label for="front-x"><img
       src="/proof/x.webp"
       width="640"
       height="532"
       alt="A post on X: Here's the breakdown, with an architecture diagram of Kotohiko"
       loading="eager"
-    />
+    /></label>
   </figure>
   <figure class="plate to">
-    <img
+    <label for="front-bluesky"><img
       src="/proof/bluesky.webp"
       width="640"
       height="509"
       alt="The same post on Bluesky, with the same text and image, posted one minute later"
       loading="eager"
-    />
+    /></label>
     <figcaption>On Bluesky · 12:30 AM, forwarded by Kotohiko</figcaption>
   </figure>
 </figure>`;
