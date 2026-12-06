@@ -7,5 +7,5 @@ const lines = names.map(
 );
 writeFileSync(
   "src/proof.ts",
-  `export const proof: Record<string, string> = {\n${lines.join("\n")}\n};\n`,
+  `export const proof: Record<string, string> = {\n${lines.join("\n")}\n};\n\nexport const og = "${readFileSync("docs/brand/og.jpg").toString("base64")}";\n`,
 );

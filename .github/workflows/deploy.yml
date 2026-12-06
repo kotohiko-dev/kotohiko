@@ -40,4 +40,6 @@ jobs:
         run: npx cf d1 migrations apply "$D1_DATABASE_ID"
 
       - name: Deploy
+        env:
+          KOTOHIKO_DOMAIN: ${{ vars.KOTOHIKO_DOMAIN }}
         run: npm run deploy

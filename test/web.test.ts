@@ -298,6 +298,17 @@ test("every page links the favicon, which is served as SVG", async () => {
   expect(await res.text()).toContain("<svg");
 });
 
+test("the landing page has a share card served from the same origin", async () => {
+  const page = await (await get("/")).text();
+  expect(page).toContain('content="http://localhost/og.jpg"');
+  expect(page).toContain('content="summary_large_image"');
+  const res = await get("/og.jpg");
+  expect(res.status).toBe(200);
+  expect(res.headers.get("Content-Type")).toBe("image/jpeg");
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  expect([...bytes.slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+});
+
 test("the landing page serves its proof screenshots", async () => {
   const page = await (await get("/")).text();
   expect(page).toContain("Post on X.");
