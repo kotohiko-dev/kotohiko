@@ -18,7 +18,7 @@ import {
   waitlistPosition,
 } from "./account.ts";
 import { landingPage } from "./landing.ts";
-import { ARROW, alert, type Body, page, REPO } from "./layout.ts";
+import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import { proof } from "./proof.ts";
 
@@ -194,6 +194,13 @@ export const web = new Hono<Env2>();
 const sameOrigin = csrf();
 
 const legalSide = html`<a href="/">Sign in</a><a href="${REPO}">GitHub</a>`;
+
+web.get("/favicon.svg", (c) =>
+  c.body(MARK_SVG, 200, {
+    "Content-Type": "image/svg+xml",
+    "Cache-Control": "public, max-age=86400",
+  }),
+);
 
 web.get("/proof/:file", (c) => {
   const name = c.req.param("file").replace(/\.webp$/, "");

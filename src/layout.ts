@@ -76,7 +76,7 @@ export const STYLE = html`<style>
     letter-spacing: -0.01em;
     text-decoration: none;
   }
-  .brand svg {
+  .brand img {
     display: block;
   }
   .bar-side {
@@ -720,28 +720,14 @@ export const STYLE = html`<style>
   }
 </style>`;
 
-export const MARK = html`<svg
+export const MARK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><title>Kotohiko</title><rect width="64" height="64" rx="15" fill="#5e6ad2"/><circle cx="14" cy="32" r="4.5" fill="#fff"/><path d="M22 23a12 12 0 0 1 0 18" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M42 23a12 12 0 0 0 0 18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4.5" stroke-linecap="round"/><circle cx="50" cy="32" r="4.5" fill="#fff" fill-opacity=".5"/></svg>`;
+
+export const MARK = html`<img
+  src="/favicon.svg"
   width="20"
   height="20"
-  viewBox="0 0 20 20"
-  fill="none"
-  aria-hidden="true"
->
-  <rect width="20" height="20" rx="5" fill="#5e6ad2" />
-  <path
-    d="M6 6.5h4.5M6 10h6.5M6 13.5h3"
-    stroke="#fff"
-    stroke-width="1.6"
-    stroke-linecap="round"
-  />
-  <path
-    d="M13 5.5a5.5 5.5 0 0 1 0 9"
-    stroke="#fff"
-    stroke-opacity=".55"
-    stroke-width="1.4"
-    stroke-linecap="round"
-  />
-</svg>`;
+  alt=""
+/>`;
 
 export const ARROW = html`<svg
   width="16"
@@ -779,6 +765,7 @@ export const page = (
           content="Kotohiko forwards your X posts to Bluesky automatically. Open source."
         />
         <title>${title}</title>
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         ${STYLE}
       </head>
       <body>

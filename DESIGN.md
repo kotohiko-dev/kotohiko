@@ -192,7 +192,7 @@ Kotohiko is a set-it-and-forget-it service, so every signed-in surface answers o
 
 It is the category standard for developer-grade tools, executed at Linear's craft level: one sans stack with tight negative tracking on headings, tabular numerals everywhere, 6px corners on controls and panels, lines and tonal steps instead of shadows. App screens are one narrow centred column (440px for forms, 600px for the dashboard and legal prose). The landing page widens to 1180px and lets real evidence do the persuading: the same post photographed on X and on Bluesky, a minute apart, beside the working sign-in form. It carries no colour from any single social network, because Kotohiko will connect more networks later.
 
-It refuses the sky-blue, softly rounded SaaS card and the headline-over-three-feature-cards page. Pages are self-contained: inline CSS, two inline SVGs (the mark and a route arrow), and raster images only when they are real product evidence served by the Worker itself.
+It refuses the sky-blue, softly rounded SaaS card and the headline-over-three-feature-cards page. Pages are self-contained: inline CSS, one inline SVG (the route arrow), the mark served by the Worker as `/favicon.svg`, and raster images only when they are real product evidence served by the Worker itself.
 
 **Key Characteristics:**
 
@@ -298,7 +298,7 @@ The system is flat. Depth comes from tonal layering (ground, panel, raised), 1px
 
 ## Shapes
 
-Every control and container (buttons, inputs, panels, alerts, the code well) shares one gently squared 6px corner. Screenshot plates take a softer 10px corner, matching the rounded cards they depict; nothing else uses it. Full rounding is reserved for small round things: pills, state dots, and numbered step counters. Borders are 1px solid hairlines; the only dashed border is the verification code well, which marks it as something to copy. The mark is a 20px indigo tile with a 5px corner.
+Every control and container (buttons, inputs, panels, alerts, the code well) shares one gently squared 6px corner. Screenshot plates take a softer 10px corner, matching the rounded cards they depict; nothing else uses it. Full rounding is reserved for small round things: pills, state dots, and numbered step counters. Borders are 1px solid hairlines; the only dashed border is the verification code well, which marks it as something to copy. The mark is an indigo tile (corner 15/64 of its size) holding a voice and its echo: a white dot with an arc opening outward on the left, and the same dot and arc mirrored at 50% white on the right, facing it. The solid pair is the original post, the faint pair the copy on the other network, so the mark stays true as more networks are added. It renders at 20px in the top bar and is the favicon; `docs/brand/` holds the SVG and 240px and 512px PNGs.
 
 ## Components
 

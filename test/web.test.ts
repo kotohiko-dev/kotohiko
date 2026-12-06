@@ -289,6 +289,15 @@ test("the terms and privacy pages are public and linked from sign-in", async () 
   expect(start).toContain('href="/privacy"');
 });
 
+test("every page links the favicon, which is served as SVG", async () => {
+  const page = await (await get("/")).text();
+  expect(page).toContain('href="/favicon.svg"');
+  const res = await get("/favicon.svg");
+  expect(res.status).toBe(200);
+  expect(res.headers.get("Content-Type")).toBe("image/svg+xml");
+  expect(await res.text()).toContain("<svg");
+});
+
 test("the landing page serves its proof screenshots", async () => {
   const page = await (await get("/")).text();
   expect(page).toContain("Post on X.");
