@@ -510,12 +510,12 @@ export const STYLE = html`<style>
   .plate label {
     display: block;
   }
-  .proof:has(.from:hover) .from,
+  .proof:not(:has(input:focus-visible)):has(.from:hover) .from,
   .proof:has(#front-x:checked) .from {
     z-index: 2;
     transform: translate(-6px, -6px);
   }
-  .proof:has(.from:hover) .to,
+  .proof:not(:has(input:focus-visible)):has(.from:hover) .to,
   .proof:has(#front-x:checked) .to {
     transform: translate(10px, 10px);
     opacity: 0.6;
