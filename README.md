@@ -1,3 +1,5 @@
+<img src="docs/brand/mark.svg" width="64" height="64" alt="Kotohiko mark">
+
 # Kotohiko
 
 A Cloudflare Worker that forwards your own posts on X to Bluesky.
