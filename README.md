@@ -8,7 +8,7 @@ The name comes from Japanese: _koto_ (言) means "words", and _hiko_ (彦) comes
 
 ## Use it
 
-A free hosted beta is opening soon at [kotohiko.com](https://kotohiko.com), with a limited number of spots: sign in with a Bluesky app password, prove your X account with a code in your bio, and your new posts start appearing on Bluesky. See the [Terms](src/legal.ts) and the [Privacy Policy](src/legal.ts) for what it stores.
+The free hosted beta is open at [kotohiko.com](https://kotohiko.com), with a limited number of spots; when they are full, you join a waitlist. Sign in with a Bluesky app password, prove your X account with a code in your bio, and your new posts start appearing on Bluesky. See the [Terms](https://kotohiko.com/terms) and the [Privacy Policy](https://kotohiko.com/privacy) for what it stores.
 
 Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
