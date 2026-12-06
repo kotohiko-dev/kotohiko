@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T01:43:46.080Z",
+  "title": "Design System: Kotohiko",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Signal Indigo",
+        "canonical": "#5e6ad2",
+        "tonalRamp": [
+          "#1a1c33",
+          "#282d5d",
+          "#323b8b",
+          "#3745be",
+          "#626dcb",
+          "#9299d3",
+          "#c1c4e1",
+          "#eff0f6"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Pressed Indigo",
+        "canonical": "#4f5bc4",
+        "tonalRamp": [
+          "#1b1d31",
+          "#2b305a",
+          "#373f86",
+          "#3f4bb6",
+          "#6872c5",
+          "#969bcf",
+          "#c3c6df",
+          "#eff0f5"
+        ]
+      },
+      "ink-ground": {
+        "role": "neutral",
+        "displayName": "Ink Ground",
+        "canonical": "#08090a",
+        "tonalRamp": [
+          "#242629",
+          "#3d4248",
+          "#565e67",
+          "#6d7a88",
+          "#8c96a1",
+          "#acb2b9",
+          "#ced1d4",
+          "#f2f2f3"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#0f1011",
+        "tonalRamp": [
+          "#252628",
+          "#3f4245",
+          "#595e63",
+          "#737a82",
+          "#91969c",
+          "#afb2b6",
+          "#cfd1d3",
+          "#f2f2f3"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised",
+        "canonical": "#141516",
+        "tonalRamp": [
+          "#252627",
+          "#404245",
+          "#5b5e62",
+          "#757a80",
+          "#92969b",
+          "#b0b2b5",
+          "#d0d1d2",
+          "#f2f2f3"
+        ]
+      },
+      "raised-hover": {
+        "role": "neutral",
+        "displayName": "Raised Hover",
+        "canonical": "#1a1b1d",
+        "tonalRamp": [
+          "#252627",
+          "#404145",
+          "#5a5d63",
+          "#747881",
+          "#91959c",
+          "#afb1b6",
+          "#d0d1d3",
+          "#f2f2f3"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#1c1d1f",
+        "tonalRamp": [
+          "#252627",
+          "#404145",
+          "#5a5d62",
+          "#747880",
+          "#92959b",
+          "#b0b2b5",
+          "#d0d1d3",
+          "#f2f2f3"
+        ]
+      },
+      "field-edge": {
+        "role": "neutral",
+        "displayName": "Field Edge",
+        "canonical": "#23252a",
+        "tonalRamp": [
+          "#242528",
+          "#3e4047",
+          "#575b66",
+          "#707685",
+          "#8e939f",
+          "#adb0b8",
+          "#cfd0d4",
+          "#f2f2f3"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#2a2c31",
+        "tonalRamp": [
+          "#252628",
+          "#3f4146",
+          "#585c64",
+          "#717684",
+          "#8f939e",
+          "#aeb1b7",
+          "#cfd0d3",
+          "#f2f2f3"
+        ]
+      },
+      "edge-hover": {
+        "role": "neutral",
+        "displayName": "Edge Hover",
+        "canonical": "#383b41",
+        "tonalRamp": [
+          "#252628",
+          "#3f4146",
+          "#585c64",
+          "#727783",
+          "#90949d",
+          "#aeb1b7",
+          "#cfd0d3",
+          "#f2f2f3"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "canonical": "#f7f8f8",
+        "tonalRamp": [
+          "#252828",
+          "#3f4545",
+          "#596464",
+          "#728282",
+          "#909d9d",
+          "#afb6b6",
+          "#cfd3d3",
+          "#f2f3f3"
+        ]
+      },
+      "text-soft": {
+        "role": "neutral",
+        "displayName": "Soft Text",
+        "canonical": "#d0d6e0",
+        "tonalRamp": [
+          "#22252b",
+          "#39404c",
+          "#4e5a6f",
+          "#627493",
+          "#8392aa",
+          "#a7b0be",
+          "#cbd0d7",
+          "#f1f2f3"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "canonical": "#8a8f98",
+        "tonalRamp": [
+          "#252628",
+          "#3f4145",
+          "#595d63",
+          "#737882",
+          "#91959c",
+          "#afb1b6",
+          "#cfd1d3",
+          "#f2f2f3"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "canonical": "#7c8089",
+        "tonalRamp": [
+          "#252627",
+          "#404145",
+          "#5a5d63",
+          "#747881",
+          "#92959b",
+          "#afb1b6",
+          "#d0d1d3",
+          "#f2f2f3"
+        ]
+      },
+      "live": {
+        "role": "signal",
+        "displayName": "Live Green",
+        "canonical": "#4cb782",
+        "tonalRamp": [
+          "#1d3026",
+          "#2e5642",
+          "#3c805f",
+          "#47ad7b",
+          "#6fbe97",
+          "#9acbb3",
+          "#c5ddd1",
+          "#f0f5f2"
+        ]
+      },
+      "wait": {
+        "role": "signal",
+        "displayName": "Waiting Amber",
+        "canonical": "#f2c94c",
+        "tonalRamp": [
+          "#393013",
+          "#6b5719",
+          "#a3811a",
+          "#e2af13",
+          "#e7bf46",
+          "#e5cc80",
+          "#eaddb9",
+          "#f7f5ed"
+        ]
+      },
+      "danger": {
+        "role": "signal",
+        "displayName": "Danger Red",
+        "canonical": "#eb5757",
+        "tonalRamp": [
+          "#381515",
+          "#671d1d",
+          "#9d2020",
+          "#d81c1c",
+          "#e04d4d",
+          "#e08585",
+          "#e7bbbb",
+          "#f7eeee"
+        ]
+      },
+      "danger-fill": {
+        "role": "signal",
+        "displayName": "Danger Fill",
+        "canonical": "#b93c3c",
+        "tonalRamp": [
+          "#321b1b",
+          "#5a2a2a",
+          "#873636",
+          "#b73d3d",
+          "#c66767",
+          "#d09595",
+          "#e0c3c3",
+          "#f5efef"
+        ]
+      },
+      "danger-fill-hover": {
+        "role": "signal",
+        "displayName": "Danger Fill Hover",
+        "canonical": "#c94646",
+        "tonalRamp": [
+          "#321a1a",
+          "#5c2828",
+          "#8a3333",
+          "#bc3939",
+          "#ca6363",
+          "#d29393",
+          "#e1c2c2",
+          "#f5efef"
+        ]
+      },
+      "danger-text": {
+        "role": "signal",
+        "displayName": "Danger Text",
+        "canonical": "#f2b8b8",
+        "tonalRamp": [
+          "#361717",
+          "#632222",
+          "#952727",
+          "#cd2828",
+          "#d75656",
+          "#db8a8a",
+          "#e5bebe",
+          "#f6eeee"
+        ]
+      },
+      "on-accent": {
+        "role": "neutral",
+        "displayName": "On Accent White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The landing headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The one page heading on app and legal screens."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Landing band headings."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Headings inside legal prose."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The one-line promise under the landing display."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Values, steps, column copy, prose."
+      },
+      "body-strong": {
+        "displayName": "Body Strong",
+        "purpose": "Wordmark, landing column subheads, example panel title."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button labels."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, help text, row keys, small section headings, top-bar items."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Pill labels, route keys, step counters, proof and demo captions, footer."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "The bio verification code only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgb(94 106 210 / 0.25)",
+        "purpose": "Text input keyboard focus, with an indigo border."
+      },
+      {
+        "name": "live-pulse",
+        "value": "0 0 0 0 rgb(76 183 130 / 0.45) to 0 0 0 7px rgb(76 183 130 / 0)",
+        "purpose": "Expanding ring on the Live dot; off under reduced motion."
+      },
+      {
+        "name": "ground-gap",
+        "value": "outline: 8px solid #08090a",
+        "purpose": "Cuts the front proof plate free of the plate behind it; used instead of a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "120ms ease-out",
+        "purpose": "Background, border and colour changes on buttons and inputs."
+      },
+      {
+        "name": "live-pulse",
+        "value": "2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite",
+        "purpose": "Live status dot pulse."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "landing-stack",
+        "value": "900px"
+      },
+      {
+        "name": "plate-crop",
+        "value": "600px"
+      },
+      {
+        "name": "compact",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one indigo action on a screen: Sign in, Verify, Resume.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Sign in with Bluesky</button>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-btn{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:500;height:36px;padding:0 14px;border-radius:var(--radius);cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out;} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-btn-primary{color:#fff;background:var(--accent);border:1px solid transparent;} .ds-btn-primary:hover{background:var(--accent-hover);}"
+    },
+    {
+      "name": "Primary Link Button",
+      "kind": "button",
+      "refersTo": "button-primary-link",
+      "description": "The closing landing call to action, an anchor styled as the primary button.",
+      "html": "<a class=\"ds-btn-link\" href=\"#\">Sign in with Bluesky</a>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-btn-link{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:var(--radius);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:500;text-decoration:none;color:#fff;background:var(--accent);border:1px solid transparent;transition:background-color 120ms ease-out;} .ds-btn-link:hover{background:var(--accent-hover);} .ds-btn-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Non-primary control such as Pause.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Pause</button>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-btn{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:500;height:36px;padding:0 14px;border-radius:var(--radius);cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out;} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-btn-secondary{color:var(--text);background:var(--raised);border:1px solid var(--line-strong);} .ds-btn-secondary:hover{background:#1a1b1d;border-color:#383b41;}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Low-emphasis top-bar control such as Sign out.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\">Sign out</button>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-btn{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:500;height:36px;padding:0 14px;border-radius:var(--radius);cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out;} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-btn-quiet{height:30px;padding:0 10px;font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--line-strong);} .ds-btn-quiet:hover{color:var(--text);}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action, shown only behind a confirmation checkbox.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Delete account</button>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-btn{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;font-weight:500;height:36px;padding:0 14px;border-radius:var(--radius);cursor:pointer;transition:background-color 120ms ease-out,border-color 120ms ease-out;} .ds-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-btn-danger{color:#fff;background:#b93c3c;border:1px solid transparent;} .ds-btn-danger:hover{background:#c94646;}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Labelled 40px field with indigo focus ring.",
+      "html": "<label class=\"ds-label\">Bluesky handle<input class=\"ds-input\" type=\"text\" placeholder=\"you.bsky.social\"></label>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-label{display:grid;gap:6px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:13px;color:#d0d6e0;} .ds-input{width:100%;height:40px;padding:0 12px;font:15px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--panel);border:1px solid #23252a;border-radius:var(--radius);transition:border-color 120ms ease-out;} .ds-input::placeholder{color:var(--faint);} .ds-input:hover{border-color:var(--line-strong);} .ds-input:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgb(94 106 210 / 0.25);}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Neutral pill with a state dot: Live, Waiting, Paused, Not connected.",
+      "html": "<span class=\"ds-pill ds-live\"><span class=\"ds-dot\"></span>Live</span> <span class=\"ds-pill ds-waiting\"><span class=\"ds-dot\"></span>Paused</span> <span class=\"ds-pill\"><span class=\"ds-dot\"></span>Not connected</span>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:12px;font-weight:500;color:#d0d6e0;border:1px solid var(--line-strong);border-radius:999px;white-space:nowrap;} .ds-dot{width:7px;height:7px;border-radius:50%;background:var(--faint);} .ds-live .ds-dot{background:var(--live);animation:ds-pulse 2.4s cubic-bezier(0.16,1,0.3,1) infinite;} .ds-waiting .ds-dot{background:var(--wait);} @keyframes ds-pulse{0%{box-shadow:0 0 0 0 rgb(76 183 130 / 0.45);}70%,100%{box-shadow:0 0 0 7px rgb(76 183 130 / 0);}} @media (prefers-reduced-motion: reduce){.ds-live .ds-dot{animation:none;}}"
+    },
+    {
+      "name": "Panel with Route Row",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Hairline panel of label/value rows, led by the X to Bluesky route row.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-row\"><div class=\"ds-route\"><div class=\"ds-end\"><span class=\"ds-k\">X</span><b>@you</b></div><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" aria-hidden=\"true\"><path d=\"M3 8h10m-4-4 4 4-4 4\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg><div class=\"ds-end\"><span class=\"ds-k\">Bluesky</span><b>@you.bsky.social</b></div></div></div><div class=\"ds-row\"><span class=\"ds-k\">Posts forwarded so far</span><span class=\"ds-v\">2</span></div><div class=\"ds-row\"><span class=\"ds-k\">Checks for new posts</span><span class=\"ds-v\">Every 15 minutes</span></div></div>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-panel{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);} .ds-row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:10px 16px;} .ds-row+.ds-row{border-top:1px solid var(--line);} .ds-k{color:var(--muted);font-size:13px;} .ds-v{font-weight:500;text-align:right;} .ds-route{display:flex;align-items:center;gap:12px;min-width:0;} .ds-route svg{flex:none;color:var(--faint);} .ds-end{display:grid;min-width:0;} .ds-end .ds-k{font-size:12px;} .ds-end b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
+    },
+    {
+      "name": "Error Alert",
+      "kind": "custom",
+      "refersTo": "alert-error",
+      "description": "Single thin red-tinted message above a form.",
+      "html": "<p class=\"ds-alert\" role=\"alert\">The code is not in that account's bio yet. Save your bio on X and try again.</p>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-alert{margin:0;padding:10px 12px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;color:#f2b8b8;background:rgb(235 87 87 / 0.08);border:1px solid rgb(235 87 87 / 0.35);border-radius:var(--radius);}"
+    },
+    {
+      "name": "Verification Code",
+      "kind": "custom",
+      "refersTo": "code-block",
+      "description": "Dashed inset well holding the one-time bio code, selectable in one click.",
+      "html": "<code class=\"ds-code\">kotohiko-7f3a9c</code>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-code{display:block;padding:12px 14px;font:500 17px/1.2 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:0.02em;color:var(--text);background:var(--bg);border:1px dashed var(--line-strong);border-radius:var(--radius);user-select:all;}"
+    },
+    {
+      "name": "Top Bar",
+      "kind": "nav",
+      "description": "Full-width bar: mark and wordmark left; Free beta pill and muted links right.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-brand\" href=\"#\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\"><rect width=\"20\" height=\"20\" rx=\"5\" fill=\"#5e6ad2\"/><path d=\"M6 6.5h4.5M6 10h6.5M6 13.5h3\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><path d=\"M13 5.5a5.5 5.5 0 0 1 0 9\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></svg>Kotohiko</a><div class=\"ds-side\"><span class=\"ds-pill\">Free beta</span><a href=\"#\">GitHub</a><a href=\"#\">Sign in</a></div></header>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;background:var(--bg);border-bottom:1px solid var(--line);} .ds-brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-0.01em;color:var(--text);text-decoration:none;} .ds-side{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);} .ds-side a{color:var(--muted);text-underline-offset:3px;text-decoration-color:var(--line-strong);} .ds-side a:hover{text-decoration-color:var(--muted);} .ds-bar a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;} .ds-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;font-size:12px;font-weight:500;color:#d0d6e0;border:1px solid var(--line-strong);border-radius:999px;white-space:nowrap;}"
+    },
+    {
+      "name": "Proof Plates",
+      "kind": "custom",
+      "refersTo": "proof-plate",
+      "description": "Two real screenshots of the same post, staggered and overlapping, captioned with network and timestamp.",
+      "html": "<figure class=\"ds-proof\"><figure class=\"ds-plate ds-from\"><figcaption>On X · 12:29 AM</figcaption><div class=\"ds-shot\" style=\"aspect-ratio:640/532\">Screenshot on X</div></figure><figure class=\"ds-plate ds-to\"><div class=\"ds-shot\" style=\"aspect-ratio:640/509\">Screenshot on Bluesky</div><figcaption>On Bluesky · 12:30 AM, forwarded by Kotohiko</figcaption></figure></figure>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-proof{margin:0;max-width:600px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;} .ds-plate{width:76%;margin:0;} .ds-to{position:relative;margin:-20% 0 0 auto;} .ds-shot{display:grid;place-items:center;width:100%;font-size:12px;color:var(--faint);background:#000;border:1px solid var(--line-strong);border-radius:10px;} .ds-to .ds-shot{outline:8px solid var(--bg);} .ds-plate figcaption{font-size:12px;color:var(--faint);} .ds-from figcaption{margin-bottom:8px;} .ds-to figcaption{margin-top:8px;text-align:right;}"
+    },
+    {
+      "name": "Landing Band",
+      "kind": "custom",
+      "description": "Full-width section opened by a hairline, a 24px title and a two-column grid with a tick list.",
+      "html": "<section class=\"ds-band\"><h2 class=\"ds-title\">What carries over</h2><div class=\"ds-cols\"><div><h3>Forwarded as they are</h3><ul class=\"ds-ticks\"><li>Text and links</li><li>Threads, kept as threads</li></ul></div><div><h3>Not forwarded</h3><ul class=\"ds-ticks ds-muted\"><li>Reposts and quotes</li><li>Replies to other people</li></ul></div></div></section>",
+      "css": ":host{--bg:#08090a;--panel:#0f1011;--raised:#141516;--line:#1c1d1f;--line-strong:#2a2c31;--text:#f7f8f8;--muted:#8a8f98;--faint:#7c8089;--accent:#5e6ad2;--accent-hover:#4f5bc4;--live:#4cb782;--wait:#f2c94c;--danger:#eb5757;--radius:6px;} .ds-band{padding-top:40px;border-top:1px solid var(--line);font:15px/1.55 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);} .ds-title{margin:0 0 24px;font-size:24px;font-weight:600;letter-spacing:-0.02em;} .ds-cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;} .ds-cols h3{margin:0 0 12px;font-size:15px;font-weight:600;} .ds-ticks{margin:0;padding:0;list-style:none;} .ds-ticks li{padding:9px 0;border-top:1px solid var(--line);color:#d0d6e0;} .ds-muted li{color:var(--muted);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Control Panel",
+    "overview": "Kotohiko is a set-it-and-forget-it service, so every signed-in surface answers one question at a glance: is my forwarding working? The system answers with a near-black ground, panels one tonal step lighter, 1px hairlines, and a single indigo accent kept for the one action that matters on the screen. State is said with small coloured dots inside neutral pills, never with coloured surfaces.\n\nIt is the category standard for developer-grade tools, executed at Linear's craft level: one sans stack with tight negative tracking on headings, tabular numerals everywhere, 6px corners on controls and panels, lines and tonal steps instead of shadows. App screens are one narrow centred column (440px for forms, 600px for the dashboard and legal prose). The landing page widens to 1180px and lets real evidence do the persuading: the same post photographed on X and on Bluesky, a minute apart, beside the working sign-in form. It carries no colour from any single social network, because Kotohiko will connect more networks later.\n\nIt refuses the sky-blue, softly rounded SaaS card and the headline-over-three-feature-cards page. Pages are self-contained: inline CSS, two inline SVGs (the mark and a route arrow), and raster images only when they are real product evidence served by the Worker itself.",
+    "keyCharacteristics": [
+      "Dark only (`color-scheme: dark`), near-black ground with one-step-lighter panels.",
+      "One indigo accent for the primary action, the caret, selection and focus.",
+      "State colour (green, amber, red) carries meaning only, at dot or text scale.",
+      "Hairline-ruled panels of label/value rows; no decorative shadows, no gradients.",
+      "One sans stack, tabular numerals, tight negative tracking that grows with size.",
+      "6px corners on every control and panel; 10px only on screenshot plates; full rounding only for pills, dots and step counters.",
+      "Real screenshots as proof, framed by a hairline and separated by the ground colour, never by a shadow."
+    ],
+    "rules": [
+      {
+        "name": "The One Indigo Rule",
+        "body": "Indigo marks the single primary action on a screen plus focus, caret and selection. A screen never has two indigo buttons in view; Pause sits on a secondary button while Resume is primary. On the landing page the closing \"Sign in with Bluesky\" link repeats the hero action, far below it, and is never in the same viewport.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Is a Dot Rule",
+        "body": "Green, amber and red appear as a 7px dot, a thin tinted alert, or the destructive button. They never colour a heading, a panel or a whole pill. A pill without a state (such as \"Free beta\") carries no dot at all.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sentence Case Rule",
+        "body": "Every label and heading is sentence case at its natural size. Nothing is uppercase or letter-spaced; no small label sits above a heading.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on the body, so every number in the system is tabular, including the timestamps in proof captions.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "Separate things with a 1px hairline or one tonal step. A drop shadow under a panel, card, button or screenshot is outside this system.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ground Gap Rule",
+        "body": "When one surface overlaps another, the front one is cut free with an 8px outline in the ground colour, as if the page shows through between them. This is how the Bluesky plate sits over the X plate; it replaces the shadow another system would use.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the ground near-black (ink-ground) with panels one step lighter (panel), separated by 1px hairlines.",
+      "**Do** use indigo (accent) for exactly one primary action per viewport, plus focus, caret and selection.",
+      "**Do** express state with a 7px dot in a neutral pill: green for Live, amber for Waiting or Paused, faint for idle.",
+      "**Do** use 6px for every control and panel, 10px only for screenshot plates, and 999px only for pills, dots and counters.",
+      "**Do** present facts as hairline-ruled label/value rows inside a panel, values right-aligned with tabular numerals.",
+      "**Do** separate overlapping surfaces with an 8px ground-colour outline and a hairline frame.",
+      "**Do** open each landing section with a full-width hairline and a 24px sentence-case title.",
+      "**Do** caption real screenshots with network and timestamp, and label example data as example data.",
+      "**Do** keep transitions to 120ms ease-out on colour and border, and stop the Live pulse under `prefers-reduced-motion`.",
+      "**Do** keep pages self-contained: inline CSS, inline SVG, and rasters only when they are real evidence served by the Worker."
+    ],
+    "donts": [
+      "**Don't** use a sky-blue, softly rounded SaaS card look, or any single network's brand colour.",
+      "**Don't** add decorative drop shadows, gradients, or gradient text.",
+      "**Don't** colour headings, panels or pill backgrounds with the signal colours.",
+      "**Don't** load external fonts, icon fonts, CDNs, remote images or scripts.",
+      "**Don't** set labels uppercase or letter-spaced, or put a small label above a heading.",
+      "**Don't** build a landing section as a headline over three feature cards."
+    ]
+  }
+}

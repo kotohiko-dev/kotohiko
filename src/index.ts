@@ -1,5 +1,7 @@
 import { Hono } from "hono";
-import { forward } from "./forward.ts";
+import { forwardUser } from "./forward.ts";
+import { type Job, poll } from "./poll.ts";
+import { web } from "./web.ts";
 
 export const app = new Hono<{ Bindings: Env }>();
 
@@ -11,23 +13,38 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/status", async (c) => {
   const db = c.env.DB;
-  const [lastId, count, { results: latest }] = await Promise.all([
+  const [{ results: users }, count, { results: latest }] = await Promise.all([
     db
-      .prepare("SELECT value FROM state WHERE key = 'last_id'")
-      .first<string>("value"),
+      .prepare("SELECT status, count(*) AS n FROM users GROUP BY status")
+      .all<{ status: string; n: number }>(),
     db.prepare("SELECT count(*) AS n FROM posts").first<number>("n"),
     db
       .prepare(
-        "SELECT x_id, bsky_uri, created_at FROM posts ORDER BY created_at DESC LIMIT 5",
+        "SELECT x_id, bsky_uri, user_id, created_at FROM posts ORDER BY created_at DESC LIMIT 5",
       )
       .all(),
   ]);
-  return c.json({ lastId, forwarded: count, latest });
+  return c.json({
+    users: Object.fromEntries(users.map((row) => [row.status, row.n])),
+    forwarded: count,
+    latest,
+  });
 });
+
+app.route("/", web);
 
 export default {
   fetch: app.fetch,
   async scheduled(_controller, env) {
-    await forward(env);
+    await poll(env);
   },
-} satisfies ExportedHandler<Env>;
+  async queue(batch: MessageBatch<Job>, env) {
+    for (const message of batch.messages) {
+      try {
+        await forwardUser(env, message.body.userId, message.body.tweets);
+      } catch (error) {
+        console.error(`forwarding for user ${message.body.userId}`, error);
+      }
+    }
+  },
+} satisfies ExportedHandler<Env, Job>;

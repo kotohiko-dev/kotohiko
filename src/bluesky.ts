@@ -5,6 +5,7 @@ const SERVICE = "https://bsky.social/xrpc";
 export type Session = {
   accessJwt: string;
   did: string;
+  handle?: string;
   didDoc?: { service?: { id: string; serviceEndpoint: string }[] };
 };
 
@@ -27,11 +28,11 @@ async function call<T>(
   return res.json();
 }
 
-export function createSession(env: Env): Promise<Session> {
-  return call("com.atproto.server.createSession", {
-    identifier: env.BSKY_HANDLE,
-    password: env.BSKY_APP_PASSWORD,
-  });
+export function createSession(
+  identifier: string,
+  password: string,
+): Promise<Session> {
+  return call("com.atproto.server.createSession", { identifier, password });
 }
 
 export type Blob = {

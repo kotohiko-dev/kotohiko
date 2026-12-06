@@ -42,6 +42,12 @@
           }
         }
       }
+    },
+    {
+      "includes": ["DESIGN.md"],
+      "formatter": {
+        "enabled": false
+      }
     }
   ]
 }

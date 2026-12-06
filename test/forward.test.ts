@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { forward } from "../src/forward.ts";
+import { encrypt } from "../src/crypto.ts";
+import { forwardUser } from "../src/forward.ts";
 import type { Tweet } from "../src/text.ts";
 
 const tweet = (id: string, overrides: Partial<Tweet> = {}): Tweet => ({
@@ -17,6 +18,7 @@ let timeline: Tweet[] = [];
 let failPost = false;
 let failOnce: string | undefined;
 let limitOnce: string | undefined;
+let duringPost: (() => Promise<unknown>) | undefined;
 const posted: string[] = [];
 const embeds: unknown[] = [];
 const replies: unknown[] = [];
@@ -26,12 +28,16 @@ beforeEach(async () => {
   failPost = false;
   failOnce = undefined;
   limitOnce = undefined;
+  duringPost = undefined;
   posted.length = 0;
   embeds.length = 0;
   replies.length = 0;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts"),
-    env.DB.prepare("DELETE FROM state"),
+    env.DB.prepare("DELETE FROM users"),
+    env.DB.prepare(
+      "INSERT INTO users (id, bsky_did, bsky_handle, app_password_enc, x_user_id, x_username, status, last_id) VALUES (1, 'did:plc:me', 'me.bsky.social', ?1, '1', 'me', 'active', '10')",
+    ).bind(await encrypt(env.ENCRYPTION_KEY, "app-password")),
   ]);
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -58,6 +64,10 @@ beforeEach(async () => {
       return Response.json({ next_cursor: null, tweets: timeline });
     }
     if (url.endsWith("/com.atproto.server.createSession")) {
+      const { identifier, password } = JSON.parse(String(init?.body));
+      if (identifier !== "me.bsky.social" || password !== "app-password") {
+        return new Response("bad login", { status: 401 });
+      }
       return Response.json({ accessJwt: "jwt", did: "did:plc:me" });
     }
     if (url.endsWith("/com.atproto.repo.createRecord")) {
@@ -70,6 +80,7 @@ beforeEach(async () => {
         failOnce = undefined;
         return new Response("down", { status: 500 });
       }
+      await duringPost?.();
       posted.push(record.text);
       embeds.push(record.embed);
       replies.push(record.reply);
@@ -87,28 +98,30 @@ afterEach(() => {
 });
 
 const lastId = () =>
-  env.DB.prepare("SELECT value FROM state WHERE key = 'last_id'").first<string>(
-    "value",
+  env.DB.prepare("SELECT last_id FROM users WHERE id = 1").first<string>(
+    "last_id",
   );
 
-test("the first run only records the newest post", async () => {
-  timeline = [tweet("20"), tweet("10")];
-  await forward(env);
-  expect(posted).toEqual([]);
-  expect(await lastId()).toBe("20");
-});
+const failure = () =>
+  env.DB.prepare("SELECT failure FROM users WHERE id = 1").first("failure");
+
+const forward = () =>
+  forwardUser(
+    env,
+    1,
+    [...timeline].sort((a, b) =>
+      BigInt(a.id_str) < BigInt(b.id_str) ? -1 : 1,
+    ),
+  );
 
 test("forwards new own posts oldest first and skips the rest", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [
     tweet("40"),
     tweet("30", { retweeted_status: {} }),
     tweet("20"),
     tweet("10"),
   ];
-  await forward(env);
+  await forward();
 
   expect(posted).toEqual(["post 20", "post 40"]);
   expect(await lastId()).toBe("40");
@@ -122,24 +135,18 @@ test("forwards new own posts oldest first and skips the rest", async () => {
 });
 
 test("stops at a failed post and retries it on the next run", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [tweet("30"), tweet("20"), tweet("10")];
   failPost = true;
-  await expect(forward(env)).rejects.toThrow("Bluesky");
+  await expect(forward()).rejects.toThrow("Bluesky");
   expect(await lastId()).toBe("10");
 
   failPost = false;
-  await forward(env);
+  await forward();
   expect(posted).toEqual(["post 20", "post 30"]);
   expect(await lastId()).toBe("30");
 });
 
 test("attaches a link card for the first link in the post", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [
     tweet("20", {
       full_text: "New post https://t.co/a",
@@ -151,7 +158,7 @@ test("attaches a link card for the first link in the post", async () => {
     }),
     tweet("10"),
   ];
-  await forward(env);
+  await forward();
 
   expect(posted).toEqual(["New post https://blog.example/post"]);
   expect(embeds).toEqual([
@@ -167,9 +174,6 @@ test("attaches a link card for the first link in the post", async () => {
 });
 
 test("attaches photos instead of a link card", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [
     tweet("20", {
       full_text: "Look https://t.co/a https://t.co/img",
@@ -189,7 +193,7 @@ test("attaches photos instead of a link card", async () => {
     }),
     tweet("10"),
   ];
-  await forward(env);
+  await forward();
 
   expect(posted).toEqual(["Look https://blog.example/post"]);
   expect(embeds).toEqual([
@@ -219,11 +223,8 @@ const reply = (id: string, parent: string, overrides: Partial<Tweet> = {}) =>
   });
 
 test("forwards replies to my own posts as a Bluesky thread", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [reply("40", "30"), reply("30", "20"), tweet("20"), tweet("10")];
-  await forward(env);
+  await forward();
 
   const first = { uri: "at://did:plc:me/app.bsky.feed.post/1", cid: "cid1" };
   const second = { uri: "at://did:plc:me/app.bsky.feed.post/2", cid: "cid2" };
@@ -236,46 +237,33 @@ test("forwards replies to my own posts as a Bluesky thread", async () => {
 });
 
 test("skips replies whose parent was not forwarded", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [
     reply("40", "5"),
     reply("30", "10", { in_reply_to_user_id_str: "2" }),
     tweet("10"),
   ];
-  await forward(env);
+  await forward();
 
   expect(posted).toEqual([]);
   expect(await lastId()).toBe("40");
 });
 
 test("skips a post after three failed attempts and moves on", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [tweet("30"), tweet("20"), tweet("10")];
   failPost = true;
-  await expect(forward(env)).rejects.toThrow("Bluesky");
-  await expect(forward(env)).rejects.toThrow("Bluesky");
+  await expect(forward()).rejects.toThrow("Bluesky");
+  await expect(forward()).rejects.toThrow("Bluesky");
   failPost = false;
   posted.length = 0;
   failOnce = "post 20";
-  await forward(env);
+  await forward();
 
   expect(posted).toEqual(["post 30"]);
   expect(await lastId()).toBe("30");
-  expect(
-    await env.DB.prepare(
-      "SELECT value FROM state WHERE key = 'failure'",
-    ).first(),
-  ).toBeNull();
+  expect(await failure()).toBeNull();
 });
 
 test("links to the X post when a video cannot be forwarded", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [
     tweet("20", {
       full_text: "Long video https://t.co/vid",
@@ -291,28 +279,57 @@ test("links to the X post when a video cannot be forwarded", async () => {
     }),
     tweet("10"),
   ];
-  await forward(env);
+  await forward();
 
   expect(posted).toEqual(["Long video\nhttps://x.com/me/status/20"]);
   expect(embeds).toEqual([undefined]);
 });
 
 test("stops at the subrequest limit without counting a failure", async () => {
-  timeline = [tweet("10")];
-  await forward(env);
-
   timeline = [tweet("30"), tweet("20"), tweet("10")];
   limitOnce = "post 30";
-  await forward(env);
+  await forward();
   expect(posted).toEqual(["post 20"]);
   expect(await lastId()).toBe("20");
-  expect(
-    await env.DB.prepare(
-      "SELECT value FROM state WHERE key = 'failure'",
-    ).first(),
-  ).toBeNull();
+  expect(await failure()).toBeNull();
 
-  await forward(env);
+  await forward();
   expect(posted).toEqual(["post 20", "post 30"]);
   expect(await lastId()).toBe("30");
+});
+
+test("does nothing for a user who is not active", async () => {
+  await env.DB.prepare("UPDATE users SET status = 'paused' WHERE id = 1").run();
+  timeline = [tweet("20")];
+  await forward();
+  expect(posted).toEqual([]);
+  expect(await lastId()).toBe("10");
+});
+
+test("does not thread onto another user's post", async () => {
+  await env.DB.prepare(
+    "INSERT INTO posts (x_id, bsky_uri, bsky_cid, user_id) VALUES ('15', 'at://other/15', 'c', 2)",
+  ).run();
+  timeline = [reply("20", "15")];
+  await forward();
+  expect(posted).toEqual([]);
+  expect(await lastId()).toBe("20");
+});
+
+test("a resume during forwarding is not undone by an older cursor", async () => {
+  timeline = [tweet("20")];
+  duringPost = () =>
+    env.DB.prepare("UPDATE users SET last_id = '999' WHERE id = 1").run();
+  await forward();
+  expect(posted).toEqual(["post 20"]);
+  expect(await lastId()).toBe("999");
+});
+
+test("a post forwarded while the account is deleted leaves no row behind", async () => {
+  timeline = [tweet("20")];
+  duringPost = () => env.DB.prepare("DELETE FROM users WHERE id = 1").run();
+  await forward();
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM posts").first("n"),
+  ).toBe(0);
 });

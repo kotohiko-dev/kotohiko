@@ -1,0 +1,317 @@
+import type { Context } from "hono";
+import { Hono } from "hono";
+import { deleteCookie, getSignedCookie, setSignedCookie } from "hono/cookie";
+import { csrf } from "hono/csrf";
+import { createMiddleware } from "hono/factory";
+import { html } from "hono/html";
+import {
+  type Account,
+  deleteAccount,
+  findAccount,
+  forwardedCount,
+  pause,
+  resume,
+  signIn,
+  type VerifyResult,
+  verificationCode,
+  verifyX,
+  waitlistPosition,
+} from "./account.ts";
+import { landingPage } from "./landing.ts";
+import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
+import { privacy, terms } from "./legal.ts";
+import { og, proof } from "./proof.ts";
+
+type Env2 = { Bindings: Env; Variables: { account: Account } };
+
+const COOKIE = "session";
+
+const MESSAGES: Record<
+  Exclude<VerifyResult, "active" | "waitlist" | "unchanged">,
+  string
+> = {
+  invalid_username: "Enter your X username, without @.",
+  not_found: "That X account was not found.",
+  protected:
+    "That X account is protected. Kotohiko can only read public accounts.",
+  code_missing:
+    "The code is not in that account's bio yet. Save your bio on X and try again.",
+  taken: "That X account is already connected to another Bluesky account.",
+};
+
+const pill = (kind: "live" | "waiting" | "idle", label: string) =>
+  html`<span class="pill ${kind}"><span class="dot"></span>${label}</span>`;
+
+const route = (account: Account) =>
+  html`<div class="row">
+    <div class="route">
+      <div class="end">
+        <span class="k">X</span
+        ><b>${account.x_username ? `@${account.x_username}` : "Not connected"}</b>
+      </div>
+      ${ARROW}
+      <div class="end">
+        <span class="k">Bluesky</span><b>@${account.bsky_handle}</b>
+      </div>
+    </div>
+  </div>`;
+
+async function dashboard(c: Context<Env2>, error?: string) {
+  const account = c.get("account");
+  const env = c.env;
+  let main: Body;
+  switch (account.status) {
+    case "pending_x": {
+      const code = await verificationCode(env, account.id);
+      main = html`<div class="head">
+          <h1>Connect your X account</h1>
+          ${pill("idle", "Not connected")}
+        </div>
+        <p class="lead">
+          Prove the X account is yours. Your X account must be public.
+        </p>
+        <ol class="steps">
+          <li>
+            <div>
+              Add this code anywhere in your X bio and save it.
+              <code class="code">${code}</code>
+            </div>
+          </li>
+          <li>Enter your X username below.</li>
+          <li>After it is verified, you can remove the code from your bio.</li>
+        </ol>
+        ${alert(error)}
+        <form method="post" action="/verify-x">
+          <div class="fields">
+            <label
+              >X username
+              <span class="prefixed"
+                ><span aria-hidden="true">@</span
+                ><input
+                  type="text"
+                  name="username"
+                  placeholder="you"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  required
+              /></span>
+            </label>
+            <button class="primary block" type="submit">Verify</button>
+          </div>
+        </form>`;
+      break;
+    }
+    case "waitlist":
+      main = html`<div class="head">
+          <h1>You are on the waitlist</h1>
+          ${pill("waiting", "Waiting")}
+        </div>
+        <p class="lead">
+          The free beta is full. Forwarding starts automatically when a spot
+          opens. Check back here.
+        </p>
+        <div class="panel">
+          ${route(account)}
+          <dl class="row">
+            <dt>Your place</dt>
+            <dd>Position ${await waitlistPosition(env, account.id)}</dd>
+          </dl>
+        </div>`;
+      break;
+    case "active":
+      main = html`<div class="head">
+          <h1>Forwarding is on</h1>
+          ${pill("live", "Live")}
+        </div>
+        <p class="lead">
+          New posts by @${account.x_username} on X appear on Bluesky as
+          @${account.bsky_handle} within 15 minutes.
+        </p>
+        <div class="panel">
+          ${route(account)}
+          <dl class="row">
+            <dt>Posts forwarded so far</dt>
+            <dd>${(await forwardedCount(env, account.id)) ?? 0}</dd>
+          </dl>
+          <dl class="row">
+            <dt>Checks for new posts</dt>
+            <dd>Every 15 minutes</dd>
+          </dl>
+        </div>
+        <form method="post" action="/pause" class="actions">
+          <button class="secondary" type="submit">Pause</button>
+        </form>`;
+      break;
+    case "paused":
+      main = html`<div class="head">
+          <h1>Forwarding is paused</h1>
+          ${pill("waiting", "Paused")}
+        </div>
+        <p class="lead">
+          When you resume, posts made while paused are not forwarded. Kotohiko
+          starts again from new posts.
+        </p>
+        <div class="panel">${route(account)}</div>
+        <form method="post" action="/resume" class="actions">
+          <button class="primary" type="submit">Resume</button>
+        </form>`;
+      break;
+  }
+  return c.html(
+    page(
+      "Kotohiko",
+      html`<span class="handle">@${account.bsky_handle}</span>
+        <form method="post" action="/logout">
+          <button class="quiet" type="submit">Sign out</button>
+        </form>`,
+      html`${main}
+        <section class="account" aria-labelledby="account-heading">
+          <h2 id="account-heading">Account</h2>
+          <div class="panel" style="margin-top: 0">
+            <div class="row">
+              <span>Signed in as @${account.bsky_handle}</span>
+            </div>
+            <details class="delete">
+              <summary>Delete account</summary>
+              <form method="post" action="/delete">
+                <label class="confirm"
+                  ><input type="checkbox" name="confirm" value="yes" required />
+                  Delete my account, my stored app password, and my forwarding
+                  history. Posts already on Bluesky stay there.</label
+                >
+                <button class="danger" type="submit">Delete account</button>
+              </form>
+            </details>
+          </div>
+        </section>`,
+      "wide",
+    ),
+  );
+}
+
+export const web = new Hono<Env2>();
+
+const sameOrigin = csrf();
+
+const legalSide = html`<a href="/">Sign in</a><a href="${REPO}">GitHub</a>`;
+
+web.get("/favicon.svg", (c) =>
+  c.body(MARK_SVG, 200, {
+    "Content-Type": "image/svg+xml",
+    "Cache-Control": "public, max-age=86400",
+  }),
+);
+
+web.get("/og.jpg", (c) =>
+  c.body(
+    Uint8Array.from(atob(og), (ch) => ch.charCodeAt(0)),
+    200,
+    {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=86400",
+    },
+  ),
+);
+
+web.get("/proof/:file", (c) => {
+  const name = c.req.param("file").replace(/\.webp$/, "");
+  if (!c.req.param("file").endsWith(".webp") || !Object.hasOwn(proof, name)) {
+    return c.notFound();
+  }
+  const body = Uint8Array.from(atob(proof[name]), (ch) => ch.charCodeAt(0));
+  return c.body(body, 200, {
+    "Content-Type": "image/webp",
+    "Cache-Control": "public, max-age=86400",
+  });
+});
+
+web.get("/terms", (c) =>
+  c.html(page("Terms of Service · Kotohiko", legalSide, terms, "wide")),
+);
+
+web.get("/privacy", (c) =>
+  c.html(page("Privacy Policy · Kotohiko", legalSide, privacy, "wide")),
+);
+
+web.get("/", async (c) => {
+  const did = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
+  if (did && (await findAccount(c.env, did))) {
+    return c.redirect("/dashboard");
+  }
+  return c.html(landingPage(new URL(c.req.url).origin));
+});
+
+web.post("/login", sameOrigin, async (c) => {
+  const form = await c.req.formData();
+  const handle = String(form.get("handle") ?? "").trim();
+  const password = String(form.get("password") ?? "");
+  let did: string;
+  try {
+    did = await signIn(c.env, handle, password);
+  } catch {
+    return c.html(
+      landingPage(
+        new URL(c.req.url).origin,
+        "Bluesky did not accept that handle and app password. Check both and try again.",
+      ),
+      401,
+    );
+  }
+  await setSignedCookie(c, COOKIE, did, c.env.SESSION_SECRET, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "Lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+  return c.redirect("/dashboard", 303);
+});
+
+const requireAccount = createMiddleware<Env2>(async (c, next) => {
+  const did = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
+  const account = did ? await findAccount(c.env, did) : null;
+  if (!account) {
+    deleteCookie(c, COOKIE, { path: "/" });
+    return c.redirect("/", 303);
+  }
+  c.set("account", account);
+  await next();
+});
+
+web.get("/dashboard", requireAccount, (c) => dashboard(c));
+
+web.post("/verify-x", sameOrigin, requireAccount, async (c) => {
+  const form = await c.req.formData();
+  const result = await verifyX(
+    c.env,
+    c.get("account").id,
+    String(form.get("username") ?? ""),
+  );
+  if (result === "active" || result === "waitlist" || result === "unchanged") {
+    return c.redirect("/dashboard", 303);
+  }
+  return dashboard(c, MESSAGES[result]);
+});
+
+web.post("/pause", sameOrigin, requireAccount, async (c) => {
+  await pause(c.env, c.get("account").id);
+  return c.redirect("/dashboard", 303);
+});
+
+web.post("/resume", sameOrigin, requireAccount, async (c) => {
+  await resume(c.env, c.get("account").id, Date.now());
+  return c.redirect("/dashboard", 303);
+});
+
+web.post("/logout", sameOrigin, requireAccount, (c) => {
+  deleteCookie(c, COOKIE, { path: "/" });
+  return c.redirect("/", 303);
+});
+
+web.post("/delete", sameOrigin, requireAccount, async (c) => {
+  const form = await c.req.formData();
+  if (form.get("confirm") !== "yes") return c.redirect("/dashboard", 303);
+  await deleteAccount(c.env, c.get("account").id);
+  deleteCookie(c, COOKIE, { path: "/" });
+  return c.redirect("/", 303);
+});

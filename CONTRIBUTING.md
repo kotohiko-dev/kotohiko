@@ -18,8 +18,8 @@ Rules for branches, pull requests, releases, and deployment in this repository.
 
 - Fill in the PR template.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) prefixes in commit messages and PR titles (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `ci:`).
-- Merge only after the **CI** workflow (`npm run check` and `npm test`) passes.
-  This is not enforced by branch protection, so check it before merging.
+- `main` and `develop` are protected by a ruleset: a pull request, one approval from a code owner (see `.github/CODEOWNERS`), resolved review threads, and a passing **CI** check (`check-and-test`) are required.
+  Force pushes and branch deletion are blocked. Organization owners and repository admins can bypass the approval only when merging a pull request.
 
 ## Releases
 
@@ -52,7 +52,7 @@ It always deploys `main`.
 
 ## Database
 
-The Worker stores forwarded posts and the last seen X post ID in the D1 database `kotohiko` (binding `DB`).
+The Worker stores users (with their last seen X post ID) and forwarded posts in the D1 database `kotohiko` (binding `DB`). The `state` table is only read once, by `scripts/add-user.ts`, when moving from the single-user version.
 
 - Schema changes go in `migrations/` as new numbered SQL files.
 - The Deploy workflow applies them to the production database with `cf d1 migrations apply` before deploying.
@@ -84,17 +84,37 @@ GitHub Actions secrets:
 
 GitHub Actions variables:
 
-| Variable         | Used by | Value                                               |
-| ---------------- | ------- | --------------------------------------------------- |
-| `D1_DATABASE_ID` | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`) |
+| Variable          | Used by | Value                                                                                                |
+| ----------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| `D1_DATABASE_ID`  | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`)                                                  |
+| `KOTOHIKO_DOMAIN` | Deploy  | Optional. A custom domain in your Cloudflare account to attach the Worker to, such as `kotohiko.com` |
 
-Secrets the Worker reads at runtime are set with `npx wrangler secret put <NAME> --name kotohiko`, not in GitHub. `cf` cannot set a single secret yet.
+Secrets the Worker reads at runtime are not in GitHub. Upload them with `npm run deploy -- --secrets-file .dev.vars`, or set one with `npx wrangler secret put <NAME> --name kotohiko`.
 
-| Secret               | Value                                                             |
-| -------------------- | ----------------------------------------------------------------- |
-| `X_USER_ID`          | Your numeric X user ID                                            |
-| `SOCIALDATA_API_KEY` | Your [SocialData](https://socialdata.tools/) API key              |
-| `BSKY_HANDLE`        | Your Bluesky handle, e.g. `you.bsky.social`                       |
-| `BSKY_APP_PASSWORD`  | A Bluesky [app password](https://bsky.app/settings/app-passwords) |
+| Secret               | Value                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| `SOCIALDATA_API_KEY` | Your [SocialData](https://socialdata.tools/) API key                                                   |
+| `ENCRYPTION_KEY`     | A random 32-byte key in base64 (`openssl rand -base64 32`). Encrypts users' app passwords.             |
+| `SESSION_SECRET`     | A random value (`openssl rand -base64 32`). Signs the sign-in cookie and derives X verification codes. |
+
+Users and their Bluesky app passwords are stored in D1 (`users`), not in secrets.
+Changing `ENCRYPTION_KEY` makes every stored app password unreadable. Changing `SESSION_SECRET` signs everyone out and changes pending X verification codes.
+
+`BETA_LIMIT` in `cloudflare.config.ts` is the number of users who can be active or paused at once. Others join a waitlist and are promoted at the start of each cron run.
+
+The Worker also needs the Queue `kotohiko-jobs` (binding `QUEUE`). Create it once with `npx cf queues create --queue-name kotohiko-jobs`.
 
 List each new one here when you add it.
+
+## Moving production from the single-user version
+
+The single-user version read `X_USER_ID`, `BSKY_HANDLE`, and `BSKY_APP_PASSWORD` from secrets. The multi-user version reads users from D1. Do this once, in order:
+
+1. Create the Queue: `npx cf queues create --queue-name kotohiko-jobs`.
+2. Put `ENCRYPTION_KEY` and `SESSION_SECRET` (each `openssl rand -base64 32`) and `SOCIALDATA_API_KEY` in `.dev.vars`, and set both new secrets on the Worker: `npx wrangler secret put ENCRYPTION_KEY --name kotohiko` and `npx wrangler secret put SESSION_SECRET --name kotohiko`.
+3. Before releasing, set the repository variable `KOTOHIKO_DOMAIN` to `kotohiko.com`. The release attaches the Worker to that domain. The Worker's Access application (**Protect this Worker behind Access**, only you) already covers every hostname of the Worker, including custom domains, so sign-up and `/api/status` stay private there too. Until step 7, shared `kotohiko.com` links show no preview card, because crawlers get the Access challenge instead of `/` and `/og.jpg`. This is expected: opening `/` to crawlers would also open sign-up.
+4. Release. The Deploy workflow applies `0003_users.sql` and deploys. Until step 5, no one is forwarded, and nothing is lost.
+5. Add yourself as in the README's "Add yourself as a user" step. Because the old `state.last_id` exists, you start from it, so posts made since the release are forwarded too. Existing `posts` are assigned to you, so replies to them stay threaded.
+6. Check `/api/status`: `users` shows `{ "active": 1 }`.
+7. To open sign-up, protect only `/api/*`. Worker-level Access always covers the whole Worker, so replace it with self-hosted Access applications on the paths `kotohiko.com/api/*` and `kotohiko.<your-subdomain>.workers.dev/api/*`, with the same policy. Delete the Worker-level application, then check both hostnames again: `/` opens without signing in, and `/api/status` asks you to sign in and then returns the status JSON. If `/api/status` returns `401` after you sign in, the path of that hostname's application is wrong.
+8. Remove the old secrets: `npx wrangler secret delete X_USER_ID --name kotohiko` (and `BSKY_HANDLE`, `BSKY_APP_PASSWORD`).
