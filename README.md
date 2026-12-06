@@ -14,16 +14,16 @@ Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
 ## Architecture
 
-![Kotohiko architecture: every 15 minutes the Kotohiko Worker on Cloudflare searches users' X posts through SocialData, queues one job per user on Cloudflare Queue, consumes each job to post to Bluesky with that user's app password, and records it in D1, while anyone can sign up and use the dashboard at kotohiko.com, Cloudflare Access protects only /api/* so just the maintainer can open /api/status, and GitHub Actions tests, migrates, and deploys](docs/architecture.svg)
+![Kotohiko architecture: every 15 minutes Cloudflare Cron Triggers start Kotohiko on Cloudflare Workers, which searches users' X posts through SocialData, queues one job per user on Cloudflare Queues, consumes each job to post to Bluesky with that user's app password, and records it in Cloudflare D1, while anyone can sign up and use the dashboard at kotohiko.com, Cloudflare Access protects only /api/* so just the maintainer can open /api/status, and GitHub Actions tests, migrates, and deploys](docs/architecture.svg)
 
 ## How it works
 
-- Every 15 minutes, the Worker searches X through [SocialData](https://socialdata.tools/) for new posts by all users at once, then puts one message per user on a Cloudflare Queue. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
+- Every 15 minutes, Cloudflare Cron Triggers start Kotohiko on Cloudflare Workers. It searches X through [SocialData](https://socialdata.tools/) for new posts by all users at once, then puts one message per user on Cloudflare Queues. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
 - It forwards your posts and your replies to yourself (threads). Reposts, quotes, and replies to other people are not forwarded.
 - Text, links, images, videos, GIFs, and link cards are carried over. Threads stay threads on Bluesky.
 - Videos longer than 3 minutes, or that Bluesky cannot process, are replaced with a link to the post on X.
 - Old posts are not forwarded. Forwarding starts from the moment a user becomes active: when they verify their X account, when they leave the waitlist, or when they resume after a pause.
-- The forwarded posts are recorded in D1, so each post is forwarded only once.
+- The forwarded posts are recorded in Cloudflare D1, so each post is forwarded only once.
 
 ## Deploy your own
 
@@ -31,7 +31,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
 ### What you need
 
-- A [Cloudflare](https://dash.cloudflare.com/sign-up) account. The free plan is enough: Workers, D1, and Queues all have free tiers.
+- A [Cloudflare](https://dash.cloudflare.com/sign-up) account. The free plan is enough: Cloudflare Workers, Cloudflare D1, and Cloudflare Queues all have free tiers.
 - A [SocialData](https://socialdata.tools/) API key, with credit on the account. With no balance, SocialData rejects every request (HTTP 402).
   SocialData charges $0.0002 per post returned. Kotohiko only asks for new posts, so 10 posts a day cost about $0.06 a month.
 - A public X account. SocialData cannot read posts from protected accounts.
@@ -132,7 +132,9 @@ To set it up, open the Worker in the Cloudflare dashboard, go to **Access**, sel
 
 ## Stack
 
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/) with Cron Triggers, [D1](https://developers.cloudflare.com/d1/), and [Queues](https://developers.cloudflare.com/queues/)
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/) with [Cron Triggers](https://developers.cloudflare.com/workers/configuration/cron-triggers/)
+- [Cloudflare D1](https://developers.cloudflare.com/d1/) and [Cloudflare Queues](https://developers.cloudflare.com/queues/)
+- [Cloudflare Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/) for the status page
 - TypeScript and [Hono](https://hono.dev/)
 - [Vitest](https://vitest.dev/) with the [Workers Vitest integration](https://developers.cloudflare.com/workers/testing/vitest-integration/)
 - [Biome](https://biomejs.dev/)
