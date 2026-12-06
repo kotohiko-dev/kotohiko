@@ -112,7 +112,7 @@ The single-user version read `X_USER_ID`, `BSKY_HANDLE`, and `BSKY_APP_PASSWORD`
 
 1. Create the Queue: `npx cf queues create --queue-name kotohiko-jobs`.
 2. Put `ENCRYPTION_KEY` and `SESSION_SECRET` (each `openssl rand -base64 32`) and `SOCIALDATA_API_KEY` in `.dev.vars`, and set both new secrets on the Worker: `npx wrangler secret put ENCRYPTION_KEY --name kotohiko` and `npx wrangler secret put SESSION_SECRET --name kotohiko`.
-3. Before releasing, add an Access application for `kotohiko.com` with the same policy as the Worker's current one (**All traffic**, only you), and set the repository variable `KOTOHIKO_DOMAIN` to `kotohiko.com`. The release attaches the Worker to that domain, and without Access, sign-up and `/api/status` would open there at once.
+3. Before releasing, add an Access application for `kotohiko.com` with the same policy as the Worker's current one (**All traffic**, only you), and set the repository variable `KOTOHIKO_DOMAIN` to `kotohiko.com`. The release attaches the Worker to that domain, and without Access, sign-up and `/api/status` would open there at once. Until step 7, shared `kotohiko.com` links show no preview card, because crawlers get the Access challenge instead of `/` and `/og.jpg`. This is expected: opening `/` to crawlers would also open sign-up.
 4. Release. The Deploy workflow applies `0003_users.sql` and deploys. Until step 5, no one is forwarded, and nothing is lost.
 5. Add yourself as in the README's "Add yourself as a user" step. Because the old `state.last_id` exists, you start from it, so posts made since the release are forwarded too. Existing `posts` are assigned to you, so replies to them stay threaded.
 6. Check `/api/status`: `users` shows `{ "active": 1 }`.
