@@ -51,8 +51,8 @@ export const terms = html`<article class="prose">
     <li>
       The beta may change, pause, or end at any time. We will try to give
       notice on the project page on GitHub. If the beta ends, we delete all
-      stored data right away. Database backups expire within 30 days and
-      queued messages within 4 days after that.
+      stored data right away. After that, database backups expire within 30
+      days, request logs within 7 days, and queued messages within 4 days.
     </li>
     <li>
       We may remove accounts that abuse the service or break these terms.
@@ -195,8 +195,9 @@ export const privacy = html`<article class="prose">
     on the dashboard, we delete your stored app password, your account record,
     and your forwarding history right away. Cloudflare keeps database backups
     for up to 30 days, after which the deleted data is gone from them too. If
-    the beta ends, we delete all stored data right away. Database backups
-    expire within 30 days and queued messages within 4 days after that.
+    the beta ends, we delete all stored data right away. After that, database
+    backups expire within 30 days, request logs within 7 days, and queued
+    messages within 4 days.
   </p>
 
   <h2>Your rights</h2>
