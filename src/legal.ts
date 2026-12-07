@@ -1,8 +1,10 @@
 import { html } from "hono/html";
 
-export const UPDATED = "December 6, 2026";
+export const UPDATED = "December 7, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
+
+const EMAIL = "privacy@kotohiko.com";
 
 export const terms = html`<article class="prose">
   <h1>Terms of Service</h1>
@@ -13,11 +15,15 @@ export const terms = html`<article class="prose">
     Kotohiko is an open-source service that copies your own new public posts on
     X to your Bluesky account. This hosted version is a free beta run by the
     maintainer of the
-    <a href="${REPO}">Kotohiko project</a>.
+    <a href="${REPO}">Kotohiko project</a>. Kotohiko is not affiliated
+    with or endorsed by X Corp. or Bluesky Social, PBC.
   </p>
 
   <h2>Your account</h2>
   <ul>
+    <li>
+      You must be old enough to use both X and Bluesky where you live.
+    </li>
     <li>
       You may only connect an X account and a Bluesky account that you control.
     </li>
@@ -44,7 +50,8 @@ export const terms = html`<article class="prose">
     </li>
     <li>
       The beta may change, pause, or end at any time. We will try to give
-      notice on the project page on GitHub.
+      notice on the project page on GitHub. If the beta ends, we delete all the
+      data it stores.
     </li>
     <li>
       We may remove accounts that abuse the service or break these terms.
@@ -53,9 +60,11 @@ export const terms = html`<article class="prose">
 
   <h2>Limitation of liability</h2>
   <p>
-    To the extent the law allows, the maintainer is not liable for any loss
-    caused by using or not being able to use Kotohiko, including missing,
-    delayed, or duplicated posts.
+    The maintainer is not liable for loss caused by using or not being able to
+    use Kotohiko, including missing, delayed, or duplicated posts, unless the
+    loss is caused by the maintainer's intent or gross negligence. If the loss
+    is caused by the maintainer's ordinary negligence, the maintainer is liable
+    only for direct and ordinary damages.
   </p>
 
   <h2>Leaving</h2>
@@ -65,16 +74,37 @@ export const terms = html`<article class="prose">
     Bluesky stay there; delete them in Bluesky if you want them gone.
   </p>
 
-  <h2>Changes and contact</h2>
+  <h2>Changes</h2>
   <p>
-    We may update these terms. The date above shows the latest version. For
-    questions, open an issue on <a href="${REPO}/issues">GitHub</a>.
+    We may update these terms. Before a change takes effect, we announce what
+    changes and when on this page and on the project page on GitHub. The date
+    above shows the latest version.
+  </p>
+
+  <h2>Governing law</h2>
+  <p>
+    These terms are governed by the laws of Japan. The district court with
+    jurisdiction over the maintainer's address has exclusive jurisdiction as
+    the court of first instance.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    For questions, open an issue on <a href="${REPO}/issues">GitHub</a>. For
+    anything private, email <a href="mailto:${EMAIL}">${EMAIL}</a>.
   </p>
 </article>`;
 
 export const privacy = html`<article class="prose">
   <h1>Privacy Policy</h1>
   <p class="lead">Last updated: ${UPDATED}</p>
+
+  <h2>Who we are</h2>
+  <p>
+    The hosted beta of Kotohiko is run by the maintainer of the project.
+    We give the maintainer's name and address without delay on a legitimate
+    request to <a href="mailto:${EMAIL}">${EMAIL}</a>.
+  </p>
 
   <h2>What we store</h2>
   <ul>
@@ -103,6 +133,19 @@ export const privacy = html`<article class="prose">
     queue until they are forwarded, usually for a few minutes. Messages that
     cannot be processed are dropped after at most 4 days.
   </p>
+  <p>
+    Cloudflare also records requests to the service, including your IP
+    address, approximate country, and browser details, in logs that are kept
+    for up to 7 days. We use them only to find and fix
+    problems and to protect the service.
+  </p>
+
+  <h2>Why we use it</h2>
+  <p>
+    We use this data only to provide the forwarding you sign up for, which is
+    our legal basis for processing it, and to keep the service secure. We do
+    not use it for advertising or profiling.
+  </p>
 
   <h2>Cookies</h2>
   <p>
@@ -114,21 +157,34 @@ export const privacy = html`<article class="prose">
   <h2>Services we use</h2>
   <ul>
     <li>
-      <b>Cloudflare</b> runs the service and stores the data above (Cloudflare
-      Workers and D1), holds new posts briefly in a queue (Cloudflare Queues),
-      and keeps request logs.
+      <b>Cloudflare, Inc.</b> (United States) runs the service and stores the
+      data above (Cloudflare Workers and D1), holds new posts briefly in a
+      queue (Cloudflare Queues), and keeps request logs.
     </li>
     <li>
       <b>SocialData</b> reads your public posts on X for us. It receives your X
-      username and user ID.
+      username and user ID. SocialData does not publish which country it
+      operates from, so we cannot name it; we will update this page when we
+      can.
     </li>
     <li>
-      <b>Bluesky</b> receives the posts we forward, using your app password.
+      <b>Bluesky Social, PBC</b> (United States) receives the posts we forward,
+      using your app password.
     </li>
   </ul>
   <p>
-    These services may process data in other countries, including the United
-    States. We do not sell your data or share it with anyone else.
+    These services may process data outside your country.
+    Japan's Personal Information Protection Commission publishes information
+    on the privacy laws of other countries. We use these services only for the
+    purposes above, and we tell you more about how they protect your data on
+    request. We do not sell your data or share it with anyone else.
+  </p>
+
+  <h2>How we protect it</h2>
+  <p>
+    All connections use HTTPS. App passwords are encrypted, and only the
+    maintainer has access to the stored data. If a data breach puts your data at
+    risk, we tell you and the authorities as the law requires.
   </p>
 
   <h2>How long we keep it</h2>
@@ -136,20 +192,36 @@ export const privacy = html`<article class="prose">
     We keep your data while your account exists. When you delete your account
     on the dashboard, we delete your stored app password, your account record,
     and your forwarding history right away. Cloudflare keeps database backups
-    for up to 30 days, after which the deleted data is gone from them too.
+    for up to 30 days, after which the deleted data is gone from them too. If
+    the beta ends, we delete all stored data.
   </p>
 
-  <h2>Your choices</h2>
+  <h2>Your rights</h2>
   <ul>
     <li>Pause forwarding at any time on your dashboard.</li>
     <li>Revoke the app password in Bluesky to stop all access at once.</li>
     <li>Delete your account to remove your data.</li>
+    <li>
+      Ask us for a copy of your data, or to correct it, delete it, or stop
+      using it, by emailing <a href="mailto:${EMAIL}">${EMAIL}</a>. We reply
+      within 30 days.
+    </li>
+    <li>
+      Complain to a data protection authority, such as Japan's Personal
+      Information Protection Commission or the authority where you live.
+    </li>
   </ul>
+
+  <h2>Changes</h2>
+  <p>
+    We may update this policy. The date above shows the latest version, and we
+    announce important changes on the project page on GitHub.
+  </p>
 
   <h2>Contact</h2>
   <p>
-    For questions or requests about your data, open an issue on
-    <a href="${REPO}/issues">GitHub</a>. Report security problems privately
+    For questions or requests about your data, email
+    <a href="mailto:${EMAIL}">${EMAIL}</a>. Report security problems privately
     through
     <a href="${REPO}/security/advisories/new">GitHub security advisories</a>.
   </p>

@@ -5,7 +5,7 @@ labels: [data-request]
 body:
   - type: markdown
     attributes:
-      value: This issue is public. Do not post your app password or other secrets. You can delete your account yourself on your dashboard at any time.
+      value: This issue is public. To keep your request private, email privacy@kotohiko.com instead. Do not post your app password or other secrets. You can delete your account yourself on your dashboard at any time.
   - type: input
     id: handle
     attributes:
