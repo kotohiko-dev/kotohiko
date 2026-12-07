@@ -163,7 +163,8 @@ export const privacy = html`<article class="prose">
     </li>
     <li>
       <b>SocialData</b> reads your public posts on X for us. It receives your X
-      username and user ID. SocialData does not publish which country it
+      username and user ID. SocialData's privacy policy refers to the laws
+      of the United Kingdom, but SocialData does not publish which country it
       operates from, so we cannot name it; we will update this page when we
       can.
     </li>
