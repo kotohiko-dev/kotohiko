@@ -41,22 +41,14 @@ Screens 2 and 3 are rendered from the real pages with example data (`@you`, `@yo
 
 ## Maker's first comment
 
-> Hi Product Hunt! I'm the maker of Kotohiko.
->
-> Kotohiko copies your new posts on X to Bluesky, so you can stay on both without posting twice. The name is Japanese: _koto_ means "words", and _hiko_ comes from _yamabiko_, the mountain spirit that sends your voice back as an echo.
->
-> How it works:
-> 1. Sign in with a Bluesky app password, never your main password.
-> 2. Prove your X account by putting a short code in your bio.
-> 3. Post on X as usual. Every 15 minutes, Kotohiko forwards new posts, with threads, images, videos, GIFs, and link cards.
->
-> What it stores: your Bluesky handle and an encrypted app password, your X username, and the IDs of forwarded posts so nothing is posted twice. It never keeps your post text or media. You can pause or delete your account at any time.
->
-> This is a free beta with a limited number of spots. When it is full, you join a waitlist and forwarding starts when a spot opens.
->
-> It's open source under the MIT license, and runs on Cloudflare Workers, D1, and Queues. If you'd rather run it yourself, the README shows how to deploy your own copy.
->
-> I'd love to hear what you'd want next. Feedback and issues are welcome on GitHub.
+Product Hunt does not allow comments written by an LLM, so the maker writes this one in their own words. Points to cover:
+
+- Why you made it, in your own words
+- How it works: an app password, a code in your X bio, then post as usual
+- What it stores and what it never keeps (post text and media)
+- The free beta has limited spots, with a waitlist
+- Open source (MIT), and you can run your own copy on Cloudflare
+- One question that invites feedback
 
 ## On the day
 
