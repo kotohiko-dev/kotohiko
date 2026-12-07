@@ -50,8 +50,9 @@ export const terms = html`<article class="prose">
     </li>
     <li>
       The beta may change, pause, or end at any time. We will try to give
-      notice on the project page on GitHub. If the beta ends, we delete all the
-      data it stores.
+      notice on the project page on GitHub. If the beta ends, we delete all
+      stored data right away. Database backups expire within 30 days and
+      queued messages within 4 days after that.
     </li>
     <li>
       We may remove accounts that abuse the service or break these terms.
@@ -60,11 +61,12 @@ export const terms = html`<article class="prose">
 
   <h2>Limitation of liability</h2>
   <p>
-    The maintainer is not liable for loss caused by using or not being able to
-    use Kotohiko, including missing, delayed, or duplicated posts, unless the
-    loss is caused by the maintainer's intent or gross negligence. If the loss
-    is caused by the maintainer's ordinary negligence, the maintainer is liable
-    only for direct and ordinary damages.
+    For loss caused by using or not being able to use Kotohiko, including
+    missing, delayed, or duplicated posts, the maintainer is liable in full
+    only for loss caused by the maintainer's intent or gross negligence. For
+    loss caused by the maintainer's ordinary negligence, the maintainer is
+    liable only for direct and ordinary damages. Otherwise, the maintainer is
+    not liable.
   </p>
 
   <h2>Leaving</h2>
@@ -181,7 +183,8 @@ export const privacy = html`<article class="prose">
 
   <h2>How we protect it</h2>
   <p>
-    All connections use HTTPS. App passwords are encrypted, and only the
+    Your browser connects to Kotohiko over HTTPS, and Kotohiko sends your data
+    to SocialData and Bluesky over HTTPS. App passwords are encrypted, and only the
     maintainer has access to the stored data. If a data breach puts your data at
     risk, we tell you and the authorities as the law requires.
   </p>
@@ -192,7 +195,8 @@ export const privacy = html`<article class="prose">
     on the dashboard, we delete your stored app password, your account record,
     and your forwarding history right away. Cloudflare keeps database backups
     for up to 30 days, after which the deleted data is gone from them too. If
-    the beta ends, we delete all stored data.
+    the beta ends, we delete all stored data right away. Database backups
+    expire within 30 days and queued messages within 4 days after that.
   </p>
 
   <h2>Your rights</h2>
