@@ -66,7 +66,7 @@ Kotohiko does not use the X API or scrape X itself. It reads public posts throug
 The maintainer's answer: running it personally, cost came first, and SocialData costs far less than the X API for this. Facts: SocialData charges per post returned, so a small beta costs cents a month.
 
 **Why an app password and not Bluesky OAuth?**
-App passwords are simple and can be revoked in Bluesky at any time, which stops all access. OAuth is not built yet. Say whether you plan it.
+App passwords are simple and can be revoked in Bluesky at any time, which stops all access. The maintainer's answer: OAuth is very welcome and planned, tracked in issue #39, and contributors who want to help, or become maintainers, are very welcome. AT Protocol OAuth needs DPoP, a confidential client, and token refresh, and has no official Workers example yet.
 
 **Can you, the operator, read my app password?**
 Be honest: the Worker decrypts it to post, so whoever controls the Worker's secrets could. It is encrypted at rest, never logged, and deleted with the account. Self-hosting removes the need to trust the operator.
@@ -98,6 +98,6 @@ Reference: MonotaRO Tech Blog, December 8, 2026, on what taking responsibility f
 ## Before you post
 
 - [x] Decide the answers on the X API and future pricing
-- [ ] Decide the answers on OAuth plans and how it was built
+- [x] Decide the answers on OAuth plans and how it was built
 - [ ] Check that the beta has free spots on the day
 - [ ] Write both comments yourself
