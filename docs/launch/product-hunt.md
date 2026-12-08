@@ -35,9 +35,11 @@ Keep it under 260 characters; the limit on the form is 260 or 500 depending on t
 | `gallery-2.png` | The three setup steps, next to the Connect your X account screen          |
 | `gallery-3.png` | The dashboard with forwarding on                                          |
 | `gallery-4.png` | What is forwarded and what is not                                         |
-| `gallery-5.png` | Open source, with the architecture diagram                                |
+| `gallery-5.png` | Privacy: what is stored, and what is never kept or asked for              |
+| `gallery-6.png` | The free beta's limited spots, with the waitlist screen                   |
+| `gallery-7.png` | Open source, with the architecture diagram                                |
 
-Screens 2 and 3 are rendered from the real pages with example data (`@you`, `@you.bsky.social`). The post in screen 1 is the maintainer's own post, the same one used on the landing page.
+Screens 2, 3, and 6 are rendered from the real pages with example data (`@you`, `@you.bsky.social`). The post in screen 1 is the maintainer's own post, the same one used on the landing page.
 
 ## Maker's first comment
 
