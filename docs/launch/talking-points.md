@@ -63,7 +63,7 @@ The answers below are facts to draw on, not text to paste.
 Kotohiko does not use the X API or scrape X itself. It reads public posts through SocialData, a third-party API. If SocialData stops working, forwarding stops until it is replaced. Protected accounts are not supported. Do not make legal claims; say what it does.
 
 **Why not the official X API?**
-Decide how you want to answer. Facts: SocialData charges per post returned, so a small beta costs cents a month.
+The maintainer's answer: running it personally, cost came first, and SocialData costs far less than the X API for this. Facts: SocialData charges per post returned, so a small beta costs cents a month.
 
 **Why an app password and not Bluesky OAuth?**
 App passwords are simple and can be revoked in Bluesky at any time, which stops all access. OAuth is not built yet. Say whether you plan it.
@@ -84,13 +84,14 @@ Polling keeps costs low (one grouped search per run) and needs no webhooks. Fast
 Only X to Bluesky today. Other directions and networks are tracked as an idea in issue #30.
 
 **What happens when the beta is full, and will it cost money later?**
-The waitlist moves up automatically. Decide what you will say about future pricing before the launch.
+The waitlist moves up automatically. The maintainer's answer on pricing: not decided yet. Kotohiko was built to be cheaper than existing hosted tools, so it stays free for a good while, and if it ever charges, it will cost far less than those tools.
 
 **Was it built with AI?**
 Readers on Hacker News often ask this. Decide how you want to describe how it was built, and answer plainly.
 
 ## Before you post
 
-- [ ] Decide the answers marked "decide" above: the X API, OAuth plans, future pricing, and how it was built
+- [x] Decide the answers on the X API and future pricing
+- [ ] Decide the answers on OAuth plans and how it was built
 - [ ] Check that the beta has free spots on the day
 - [ ] Write both comments yourself
