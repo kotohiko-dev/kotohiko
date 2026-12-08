@@ -1,0 +1,85 @@
+# Talking points for the launch comments
+
+Product Hunt and Hacker News both ask makers to write their own comments, without an LLM. This file is not a draft. It lists the points to cover and the facts behind them, so the maker can write the comments and replies in their own words.
+
+## What to cover
+
+### Product Hunt: maker's first comment
+
+The top launches in December 2026 used about 190 to 260 words, in this order:
+
+1. A greeting and who you are (your name, maker of Kotohiko)
+2. Why you made it, as a short personal story
+3. How it works, in 3 to 5 bullets
+4. What it stores, and that it is free and open source
+5. One specific question to readers, about the product
+
+### Show HN: title and first comment
+
+- Title format: `Show HN: Kotohiko – <lowercase description>`, under 80 characters, with an en dash. "Open source" in the title did not help in the top 30.
+- Link the GitHub repository, because the hosted version needs a sign-in. Mention the hosted beta in the comment.
+- The well-received first comments used about 150 words, in this order: why you made it, the stack and architecture, honest limits, and a specific question.
+- Use a personal username, not the product name. Do not ask anyone to upvote or comment.
+
+## Facts
+
+Check these against the code before you quote them.
+
+| Topic             | Fact                                                                                                                                        | Where                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Interval          | Checks for new posts every 15 minutes                                                                                                       | `cloudflare.config.ts` (cron `*/15 * * * *`)            |
+| Reading X         | SocialData's search API. Users are grouped into one query, `(from:a since_id:…) OR (from:b since_id:…)`, split when the query gets too long | `src/socialdata.ts`, `src/poll.ts`                      |
+| Cost              | SocialData charges $0.0002 per post returned; 10 posts a day is about $0.06 a month                                                         | README                                                  |
+| Delivery          | One Cloudflare Queues message per user, so each user gets their own subrequest budget                                                       | `src/poll.ts`, `src/index.ts`                           |
+| What carries over | Text, links, threads (replies to yourself), images, videos, GIFs, and a link card for the first link when there is no media                 | README                                                  |
+| What does not     | Reposts, quotes, replies to others, posts from before you became active                                                                     | README                                                  |
+| Videos            | Over 3 minutes, or not processable by Bluesky, become a link to the post on X                                                               | `src/video.ts` (`MAX_DURATION_MS = 180_000`)            |
+| Failures          | A post that fails 3 times is skipped                                                                                                        | `src/forward.ts` (`MAX_ATTEMPTS`)                       |
+| Duplicates        | Each forwarded post ID is recorded in D1, so nothing is posted twice                                                                        | `src/forward.ts`                                        |
+| Bluesky sign-in   | App password, checked with `createSession`, stored with AES-GCM (random 12-byte IV, key in a Worker secret)                                 | `src/crypto.ts`, `src/account.ts`                       |
+| X ownership       | A code derived with HMAC from the account ID, placed in the X bio, checked once                                                             | `src/account.ts`                                        |
+| Session           | One signed, HttpOnly cookie, 30 days                                                                                                        | `src/web.ts`                                            |
+| Beta              | 30 active users; the rest wait, and the oldest moves up when a spot opens                                                                   | `cloudflare.config.ts` (`BETA_LIMIT`), `src/account.ts` |
+| Stack             | TypeScript, Hono (server-rendered HTML), Cloudflare Workers, D1, Queues, Access; Vitest and Biome                                           | README                                                  |
+| Size              | About 2,600 lines of TypeScript in `src`, 82 tests                                                                                          | `wc -l`, `npm test`                                     |
+| License           | MIT; self-hostable on the Cloudflare free plan                                                                                              | `LICENSE`, README                                       |
+
+## Questions to expect
+
+The answers below are facts to draw on, not text to paste.
+
+**Is reading X this way allowed?**
+Kotohiko does not use the X API or scrape X itself. It reads public posts through SocialData, a third-party API. If SocialData stops working, forwarding stops until it is replaced. Protected accounts are not supported. Do not make legal claims; say what it does.
+
+**Why not the official X API?**
+Decide how you want to answer. Facts: SocialData charges per post returned, so a small beta costs cents a month.
+
+**Why an app password and not Bluesky OAuth?**
+App passwords are simple and can be revoked in Bluesky at any time, which stops all access. OAuth is not built yet. Say whether you plan it.
+
+**Can you, the operator, read my app password?**
+Be honest: the Worker decrypts it to post, so whoever controls the Worker's secrets could. It is encrypted at rest, never logged, and deleted with the account. Self-hosting removes the need to trust the operator.
+
+**What do you store?**
+Bluesky DID and handle, the encrypted app password, X user ID and username, forwarded post IDs and Bluesky URIs, the status, and the last checked post ID. Post text and media are not kept; they wait in the queue for minutes, at most 4 days. Request logs with IP addresses are kept by Cloudflare for up to 7 days. See `/privacy`.
+
+**How is it different from other cross-posting tools?**
+You keep posting natively on X; there is no separate app to post from. Threads and media come along. It is open source and you can run your own copy. Check any competitor's features before naming them.
+
+**Why 15 minutes, not real time?**
+Polling keeps costs low (one grouped search per run) and needs no webhooks. Faster polling would cost more SocialData credits.
+
+**Bluesky to X, or other networks?**
+Only X to Bluesky today. Other directions and networks are tracked as an idea in issue #30.
+
+**What happens when the beta is full, and will it cost money later?**
+The waitlist moves up automatically. Decide what you will say about future pricing before the launch.
+
+**Was it built with AI?**
+Readers on Hacker News often ask this. Decide how you want to describe how it was built, and answer plainly.
+
+## Before you post
+
+- [ ] Decide the answers marked "decide" above: the X API, OAuth plans, future pricing, and how it was built
+- [ ] Check that the beta has free spots on the day
+- [ ] Write both comments yourself
