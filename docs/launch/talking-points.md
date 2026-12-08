@@ -23,7 +23,7 @@ The top launches in December 2026 used about 190 to 260 words, in this order:
 
 ## Why it exists
 
-From the maintainer's own blog post of December 5, 2026, the day the first version went live: <https://itsuking-blog.itsuking.workers.dev/blog/qk6r5lqvq/> (in Japanese, so link it only where readers can use it).
+From the maintainer's own blog post of December 5, 2026, the day the first version went live: [I Built Kotohiko, a Tool That Forwards My X Posts to Bluesky](https://itsuking-blog.itsuking.workers.dev/en/blog/qk6r5lqvq/) (English; [Japanese](https://itsuking-blog.itsuking.workers.dev/blog/qk6r5lqvq/)). It is a good link for the backstory in both comments.
 
 - The maintainer posts on X and wanted the same posts on Bluesky without doing it twice, and to run the cross-posting themselves.
 - Hosted cross-posting tools were a poor fit: the one they looked at, OpenPost, starts at $29 a month for its cloud version, and they read that its X sign-in does not work with X apps created from December 1, 2026. Check both claims before repeating them, or leave the competitor unnamed.
