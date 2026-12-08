@@ -21,6 +21,17 @@ The top launches in December 2026 used about 190 to 260 words, in this order:
 - The well-received first comments used about 150 words, in this order: why you made it, the stack and architecture, honest limits, and a specific question.
 - Use a personal username, not the product name. Do not ask anyone to upvote or comment.
 
+## Why it exists
+
+From the maintainer's own blog post of December 5, 2026, the day the first version went live: <https://itsuking-blog.itsuking.workers.dev/blog/qk6r5lqvq/> (in Japanese, so link it only where readers can use it).
+
+- The maintainer posts on X and wanted the same posts on Bluesky without doing it twice, and to run the cross-posting themselves.
+- Hosted cross-posting tools were a poor fit: the one they looked at, OpenPost, starts at $29 a month for its cloud version, and they read that its X sign-in does not work with X apps created from December 1, 2026. Check both claims before repeating them, or leave the competitor unnamed.
+- Posting to X from outside is hard, so the design flips it: keep posting on X as usual, and only read from X.
+- Polling with Cron Triggers was chosen over SocialData's push monitoring, because push needs a public endpoint and a running monitor.
+- The first version forwarded only text and links for one account. Threads, images, link cards, and the status page came after, and then the multi-user hosted beta.
+- Other networks (Instagram, TikTok, Discord) were on the list from the start; see issue #30.
+
 ## Facts
 
 Check these against the code before you quote them.
