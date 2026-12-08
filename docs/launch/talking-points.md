@@ -87,7 +87,13 @@ Only X to Bluesky today. Other directions and networks are tracked as an idea in
 The waitlist moves up automatically. The maintainer's answer on pricing: not decided yet. Kotohiko was built to be cheaper than existing hosted tools, so it stays free for a good while, and if it ever charges, it will cost far less than those tools.
 
 **Was it built with AI?**
-Readers on Hacker News often ask this. Decide how you want to describe how it was built, and answer plainly.
+Yes, with AI coding tools; answer plainly. The maintainer's position: using AI is fine when the maker can (1) deliver what users need, (2) run, maintain, and recover the system when it breaks, and (3) explain why each choice was made ("the AI said so" is not a reason). Point to evidence rather than arguing about AI itself:
+
+- What users need: verified against the real service, such as the same post on X and Bluesky one minute apart
+- Running it: 82 tests, CI, CodeQL, and the production runbook in `CONTRIBUTING.md`; incidents such as a SocialData outage are handled by retrying on the next run without losing posts
+- Choices: the blog post and the facts above explain SocialData, polling, app passwords, and Cloudflare
+
+Reference: MonotaRO Tech Blog, December 8, 2026, on what taking responsibility for AI output means in practice (in Japanese).
 
 ## Before you post
 
