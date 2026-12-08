@@ -4,19 +4,20 @@ Launch: Saturday, December 12, 2026, 00:01 PT (17:01 JST). Tracked in #38.
 
 ## Listing
 
-| Field            | Value                                    |
-| ---------------- | ---------------------------------------- |
-| Name             | Kotohiko                                 |
-| Tagline (60 max) | Post on X, and it's on Bluesky too       |
-| Website          | https://kotohiko.com                     |
-| Source           | https://github.com/kotohiko-dev/kotohiko |
-| Pricing          | Free                                     |
-| Topics (3 max)   | Social Media, Twitter, Open Source       |
-| Thumbnail        | `docs/brand/mark-240.png` (240×240)      |
+| Field            | Value                                                       |
+| ---------------- | ----------------------------------------------------------- |
+| Name             | Kotohiko                                                    |
+| Tagline (60 max) | Forward your X posts to Bluesky, threads and media included |
+| Website          | https://kotohiko.com                                        |
+| Source           | https://github.com/kotohiko-dev/kotohiko                    |
+| Pricing          | Free                                                        |
+| Topics (3 max)   | Social Media, Twitter, Open Source                          |
+| Thumbnail        | `docs/brand/mark-240.png` (240×240)                         |
 
 Other taglines, if the first one is taken or feels off:
 
-- Forward your X posts to Bluesky automatically
+- Post on X once, and it shows up on Bluesky too
+- Post on X, and it's on Bluesky too
 - Your X posts, echoed on Bluesky. Free and open source
 
 ### Description
