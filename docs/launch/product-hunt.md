@@ -21,7 +21,9 @@ Other taglines, if the first one is taken or feels off:
 
 ### Description
 
-Keep it under 260 characters; the limit on the form is 260 or 500 depending on the source.
+> Post once, be on both networks. Kotohiko copies your new X posts to Bluesky within 15 minutes, so your Bluesky followers see your posts without you lifting a finger. Threads stay threads, and images, videos, GIFs, and link cards come along. Setup is one sign-in and a code in your X bio, with no X password. Your app password is stored encrypted, and your posts' text and media are never kept. Free beta. Open source (MIT) and self-hostable on Cloudflare.
+
+If the form limits the description to 260 characters, use this one instead:
 
 > Kotohiko forwards your new X posts to Bluesky within 15 minutes, with threads, images, videos, GIFs, and link cards. Sign in with a Bluesky app password and prove your X account with a code in your bio. Free beta. Open source and self-hostable on Cloudflare.
 
