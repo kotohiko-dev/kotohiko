@@ -22,7 +22,7 @@ Other taglines, if the first one is taken or feels off:
 
 ### Description
 
-> Post once, be on both networks. Kotohiko checks X every 15 minutes and copies your new posts to Bluesky, so your Bluesky followers see your posts without you lifting a finger. Threads stay threads, and images, GIFs, link cards, and short videos come along. Setup is one sign-in and a code in your X bio, with no X password. Your app password is stored encrypted, and your posts only pass through on the way, never stored. Free beta. Open source (MIT) and self-hostable on Cloudflare.
+> Post once, be on both networks. Kotohiko checks X every 15 minutes and copies your new posts to Bluesky, so your Bluesky followers see your posts without you lifting a finger. Threads stay threads, and images, GIFs, link cards, and short videos come along. Setup is one sign-in and a code in your X bio, with no X password. Your app password is stored encrypted, and your posts only pass through on the way and are not kept. Free beta. Open source (MIT) and self-hostable on Cloudflare.
 
 If the form limits the description to 260 characters, use this one instead:
 
