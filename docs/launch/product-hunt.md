@@ -22,11 +22,11 @@ Other taglines, if the first one is taken or feels off:
 
 ### Description
 
-> Post once, be on both networks. Kotohiko copies your new X posts to Bluesky within 15 minutes, so your Bluesky followers see your posts without you lifting a finger. Threads stay threads, and images, videos, GIFs, and link cards come along. Setup is one sign-in and a code in your X bio, with no X password. Your app password is stored encrypted, and your posts' text and media are never kept. Free beta. Open source (MIT) and self-hostable on Cloudflare.
+> Post once, be on both networks. Kotohiko checks X every 15 minutes and copies your new posts to Bluesky, so your Bluesky followers see your posts without you lifting a finger. Threads stay threads, and images, GIFs, link cards, and videos up to 3 minutes come along; longer videos become a link to X. Setup is one sign-in and a code in your X bio, with no X password. Your app password is stored encrypted, and your posts only pass through on the way, never stored. Free beta. Open source (MIT).
 
 If the form limits the description to 260 characters, use this one instead:
 
-> Kotohiko forwards your new X posts to Bluesky within 15 minutes, with threads, images, videos, GIFs, and link cards. Sign in with a Bluesky app password and prove your X account with a code in your bio. Free beta. Open source and self-hostable on Cloudflare.
+> Kotohiko checks X every 15 minutes and forwards your new posts to Bluesky, with threads, images, videos, GIFs, and link cards. Set up with a Bluesky app password and a code in your X bio. Free beta. Open source and self-hostable on Cloudflare.
 
 ## Gallery
 
