@@ -445,6 +445,11 @@ export const STYLE = html`<style>
     border-top: 1px solid var(--line);
   }
   footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
     padding: 20px 24px;
     font-size: 12px;
     color: var(--faint);
@@ -455,8 +460,6 @@ export const STYLE = html`<style>
   }
   footer .badge {
     display: block;
-    width: fit-content;
-    margin-top: 12px;
   }
   main.landing {
     max-width: 1180px;
@@ -809,10 +812,12 @@ ${origin ? social(title, origin) : ""}
         </header>
         <main class="${width}">${body}</main>
         <footer>
-          Kotohiko is open source (MIT) ·
-          <a href="${REPO}">Source on GitHub</a> ·
-          <a href="/terms">Terms</a> ·
-          <a href="/privacy">Privacy</a>
+          <span>
+            Kotohiko is open source (MIT) ·
+            <a href="${REPO}">Source on GitHub</a> ·
+            <a href="/terms">Terms</a> ·
+            <a href="/privacy">Privacy</a>
+          </span>
           ${width === "landing" ? DEVHUNT_BADGE : ""}
         </footer>
       </body>
