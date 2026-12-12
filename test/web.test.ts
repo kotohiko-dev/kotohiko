@@ -289,6 +289,12 @@ test("the terms and privacy pages are public and linked from sign-in", async () 
   expect(start).toContain('href="/privacy"');
 });
 
+test("only the home page loads the DevHunt badge", async () => {
+  const badge = "devhunt.org/badge/kotohiko.svg";
+  expect(await (await get("/")).text()).toContain(badge);
+  expect(await (await get("/privacy")).text()).not.toContain(badge);
+});
+
 test("every page links the favicon, which is served as SVG", async () => {
   const page = await (await get("/")).text();
   expect(page).toContain('href="/favicon.svg"');

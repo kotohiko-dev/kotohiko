@@ -453,6 +453,11 @@ export const STYLE = html`<style>
   footer a {
     color: var(--faint);
   }
+  footer .badge {
+    display: block;
+    width: fit-content;
+    margin-top: 12px;
+  }
   main.landing {
     max-width: 1180px;
     padding: 72px 32px 32px;
@@ -762,6 +767,19 @@ const social = (title: string, origin: string) =>
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />`;
 
+const DEVHUNT_BADGE = html`<a
+  class="badge"
+  href="https://devhunt.org/tool/kotohiko"
+  title="Kotohiko on DevHunt"
+  ><img
+    src="https://devhunt.org/badge/kotohiko.svg"
+    alt="Kotohiko - Featured on DevHunt"
+    width="220"
+    height="54"
+    loading="lazy"
+    referrerpolicy="no-referrer"
+/></a>`;
+
 export const page = (
   title: string,
   side: Body,
@@ -795,6 +813,7 @@ ${origin ? social(title, origin) : ""}
           <a href="${REPO}">Source on GitHub</a> ·
           <a href="/terms">Terms</a> ·
           <a href="/privacy">Privacy</a>
+          ${width === "landing" ? DEVHUNT_BADGE : ""}
         </footer>
       </body>
     </html>`;
