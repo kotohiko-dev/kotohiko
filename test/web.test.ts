@@ -293,6 +293,11 @@ test("only the home page loads the DevHunt badge", async () => {
   const badge = "devhunt.org/badge/kotohiko.svg";
   expect(await (await get("/")).text()).toContain(badge);
   expect(await (await get("/privacy")).text()).not.toContain(badge);
+  const failed = await post("/login", {
+    handle: "me.bsky.social",
+    password: "wrong",
+  });
+  expect(await failed.text()).not.toContain(badge);
 });
 
 test("every page links the favicon, which is served as SVG", async () => {

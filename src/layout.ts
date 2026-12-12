@@ -789,6 +789,7 @@ export const page = (
   body: Body,
   width: "" | "wide" | "landing" = "",
   origin?: string,
+  badge = false,
 ) =>
   html`<!doctype html>
     <html lang="en">
@@ -818,7 +819,7 @@ ${origin ? social(title, origin) : ""}
             <a href="/terms">Terms</a> ·
             <a href="/privacy">Privacy</a>
           </span>
-          ${width === "landing" ? DEVHUNT_BADGE : ""}
+          ${badge ? DEVHUNT_BADGE : ""}
         </footer>
       </body>
     </html>`;
