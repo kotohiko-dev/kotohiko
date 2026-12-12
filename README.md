@@ -4,6 +4,8 @@
 
 Forwards your own posts on X to Bluesky automatically. Use the free hosted beta at [kotohiko.com](https://kotohiko.com), or run your own copy on Cloudflare Workers.
 
+<a href="https://www.producthunt.com/products/kotohiko?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-kotohiko" target="_blank" rel="noopener noreferrer"><img alt="Kotohiko - Forward your X posts to Bluesky, threads and media included | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1357100&amp;theme=light&amp;t=1797059553019"></a>
+
 The name comes from Japanese: _koto_ (言) means "words", and _hiko_ (彦) comes from _yamabiko_ (山彦), the spirit of the mountains that sends your voice back as an echo. Your words, echoed on another network.
 
 ## Use it
