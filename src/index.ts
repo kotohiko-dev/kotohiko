@@ -20,7 +20,7 @@ app.get("/api/status", async (c) => {
         .all<{ status: string; n: number }>(),
       db
         .prepare(
-          "SELECT coalesce(source, 'unknown') AS source, count(*) AS n FROM users GROUP BY 1",
+          "SELECT coalesce(source, '(none)') AS source, count(*) AS n FROM users GROUP BY 1",
         )
         .all<{ source: string; n: number }>(),
       db.prepare("SELECT count(*) AS n FROM posts").first<number>("n"),

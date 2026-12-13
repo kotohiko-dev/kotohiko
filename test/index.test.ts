@@ -49,7 +49,7 @@ test("status reports users by status and forwarded posts", async () => {
     latest: { x_id: string }[];
   }>();
   expect(body.users).toEqual({ active: 1, waitlist: 1 });
-  expect(body.sources).toEqual({ devhunt: 1, unknown: 1 });
+  expect(body.sources).toEqual({ devhunt: 1, "(none)": 1 });
   expect(body.forwarded).toBe(1);
   expect(body.latest.map((p) => p.x_id)).toEqual(["20"]);
 });
