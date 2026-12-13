@@ -426,6 +426,7 @@ test("the landing page has a share card served from the same origin", async () =
   const page = await (await get("/")).text();
   expect(page).toContain('content="http://localhost/og.jpg"');
   expect(page).toContain('content="summary_large_image"');
+  expect(page).toContain('<link rel="canonical" href="http://localhost/" />');
   const res = await get("/og.jpg");
   expect(res.status).toBe(200);
   expect(res.headers.get("Content-Type")).toBe("image/jpeg");

@@ -757,7 +757,8 @@ export const alert = (error?: string) =>
   error ? html`<p class="alert" role="alert">${error}</p>` : "";
 
 const social = (title: string, origin: string) =>
-  html`<meta property="og:type" content="website" />
+  html`<link rel="canonical" href="${origin}/" />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kotohiko" />
     <meta property="og:title" content="${title}" />
     <meta
