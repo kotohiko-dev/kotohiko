@@ -2,7 +2,7 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
-const PRIVACY_UPDATED = "December 13, 2026";
+export const PRIVACY_UPDATED = "December 13, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 

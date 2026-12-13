@@ -1,4 +1,4 @@
-import { html } from "hono/html";
+import { html, raw } from "hono/html";
 import type { HtmlEscapedString } from "hono/utils/html";
 
 export type Body = HtmlEscapedString | Promise<HtmlEscapedString>;
@@ -757,7 +757,8 @@ export const alert = (error?: string) =>
   error ? html`<p class="alert" role="alert">${error}</p>` : "";
 
 const social = (title: string, origin: string) =>
-  html`<meta property="og:type" content="website" />
+  html`<link rel="canonical" href="${origin}/" />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kotohiko" />
     <meta property="og:title" content="${title}" />
     <meta
@@ -768,7 +769,25 @@ const social = (title: string, origin: string) =>
     <meta property="og:image" content="${origin}/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />`;
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      ${raw(
+        JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Kotohiko",
+          url: `${origin}/`,
+          description:
+            "Forwards your new X posts to Bluesky within 15 minutes, with threads, images, videos, and link cards.",
+          applicationCategory: "SocialNetworkingApplication",
+          operatingSystem: "Web",
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+          license: "https://opensource.org/license/mit",
+          sameAs: [REPO],
+        }).replaceAll("<", "\\u003c"),
+      )}
+    </script>`;
 
 const DEVHUNT_BADGE = html`<a
   class="badge"

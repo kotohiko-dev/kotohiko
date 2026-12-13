@@ -20,6 +20,13 @@ import {
 import { landingPage } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
+import {
+  landingMarkdown,
+  PUBLIC_PATHS,
+  proseMarkdown,
+  robots,
+  sitemap,
+} from "./markdown.ts";
 import { og, proof } from "./proof.ts";
 
 type Env2 = { Bindings: Env; Variables: { account: Account } };
@@ -243,6 +250,45 @@ web.get("/proof/:file", (c) => {
     "Cache-Control": "public, max-age=86400",
   });
 });
+
+export const wantsMarkdown = (accept: string | undefined) =>
+  (accept ?? "").split(",").some((range) => {
+    const [type, ...params] = range
+      .split(";")
+      .map((part) => part.trim().toLowerCase());
+    const q = params.find((param) => param.startsWith("q="));
+    return type === "text/markdown" && (!q || Number(q.slice(2)) > 0);
+  });
+
+const MARKDOWN: Record<string, (origin: string) => string> = {
+  "/": landingMarkdown,
+  "/terms": () => proseMarkdown(String(terms)),
+  "/privacy": () => proseMarkdown(String(privacy)),
+};
+
+for (const path of PUBLIC_PATHS) {
+  web.get(path, async (c, next) => {
+    c.header("Vary", "Accept");
+    if (wantsMarkdown(c.req.header("Accept"))) {
+      return c.body(MARKDOWN[path](new URL(c.req.url).origin), 200, {
+        "Content-Type": "text/markdown; charset=utf-8",
+      });
+    }
+    c.header(
+      "Link",
+      `<${path}>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"`,
+    );
+    await next();
+  });
+}
+
+web.get("/robots.txt", (c) => c.text(robots(new URL(c.req.url).origin)));
+
+web.get("/sitemap.xml", (c) =>
+  c.body(sitemap(new URL(c.req.url).origin), 200, {
+    "Content-Type": "application/xml; charset=utf-8",
+  }),
+);
 
 web.get("/terms", (c) =>
   c.html(page("Terms of Service · Kotohiko", legalSide, terms, "wide")),

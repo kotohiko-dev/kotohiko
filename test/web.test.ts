@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { promoteWaitlist, verificationCode } from "../src/account.ts";
 import { app } from "../src/index.ts";
 import type { Profile } from "../src/socialdata.ts";
-import { signupSource } from "../src/web.ts";
+import { signupSource, wantsMarkdown } from "../src/web.ts";
 import { xIdAt } from "../src/xid.ts";
 
 let profile: Profile | null = null;
@@ -344,6 +344,93 @@ test("only the home page loads the DevHunt badge", async () => {
   expect(await failed.text()).not.toContain(badge);
 });
 
+test("public pages answer in Markdown when asked, and say so in HTML", async () => {
+  const md = { Accept: "text/markdown" };
+  for (const [path, heading] of [
+    ["/", "# Kotohiko"],
+    ["/terms", "# Terms of Service"],
+    ["/privacy", "# Privacy Policy"],
+  ]) {
+    const res = await app.request(path, { headers: md }, env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/markdown");
+    expect(res.headers.get("Vary")).toBe("Accept");
+    const text = await res.text();
+    expect(text).toContain(heading);
+    expect(text).not.toMatch(/<[a-z/]/);
+
+    const page = await get(path);
+    expect(page.headers.get("Content-Type")).toContain("text/html");
+    expect(page.headers.get("Vary")).toBe("Accept");
+    expect(page.headers.get("Link")).toContain('type="text/markdown"');
+  }
+  const privacyMd = await (
+    await app.request("/privacy", { headers: md }, env)
+  ).text();
+  expect(privacyMd).toContain(
+    "[privacy@kotohiko.com](mailto:privacy@kotohiko.com)",
+  );
+  expect(privacyMd).toContain("- **Cloudflare, Inc.**");
+});
+
+test("Markdown is chosen only when the Accept header allows it", () => {
+  expect(wantsMarkdown("text/markdown")).toBe(true);
+  expect(wantsMarkdown("text/html, text/markdown;q=0.5")).toBe(true);
+  expect(wantsMarkdown("TEXT/Markdown ; Q=1")).toBe(true);
+  expect(wantsMarkdown("text/html, text/markdown;q=0")).toBe(false);
+  expect(wantsMarkdown("text/markdown;q=0.0")).toBe(false);
+  expect(wantsMarkdown("text/html")).toBe(false);
+  expect(wantsMarkdown(undefined)).toBe(false);
+});
+
+test("robots.txt and the sitemap point agents at the public pages", async () => {
+  const robots = await (await get("/robots.txt")).text();
+  expect(robots).toContain(
+    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+  );
+  expect(robots).toContain("Disallow: /dashboard");
+  expect(robots).toContain("Sitemap: http://localhost/sitemap.xml");
+  const sitemap = await get("/sitemap.xml");
+  expect(sitemap.headers.get("Content-Type")).toContain("application/xml");
+  const xml = await sitemap.text();
+  for (const path of ["/", "/terms", "/privacy"]) {
+    expect(xml).toContain(`<loc>http://localhost${path}</loc>`);
+  }
+  expect(xml).toContain(
+    "<loc>http://localhost/terms</loc><lastmod>2026-12-07</lastmod>",
+  );
+  expect(xml).toContain(
+    "<loc>http://localhost/privacy</loc><lastmod>2026-12-13</lastmod>",
+  );
+});
+
+test("a missing page is a 404, in Markdown when asked", async () => {
+  const md = await app.request(
+    "/nope",
+    { headers: { Accept: "text/markdown" } },
+    env,
+  );
+  expect(md.status).toBe(404);
+  expect(await md.text()).toContain("[Sitemap](http://localhost/sitemap.xml)");
+  expect(md.headers.get("Vary")).toBe("Accept");
+  const plain = await get("/nope");
+  expect(plain.status).toBe(404);
+  expect(plain.headers.get("Vary")).toBe("Accept");
+  expect(plain.headers.get("Content-Type")).toContain("text/plain");
+});
+
+test("the landing page describes the app as structured data", async () => {
+  const page = await (await get("/")).text();
+  const json = page.match(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  )?.[1];
+  expect(JSON.parse(json ?? "")).toMatchObject({
+    "@type": "WebApplication",
+    name: "Kotohiko",
+    url: "http://localhost/",
+  });
+});
+
 test("every page links the favicon, which is served as SVG", async () => {
   const page = await (await get("/")).text();
   expect(page).toContain('href="/favicon.svg"');
@@ -357,6 +444,7 @@ test("the landing page has a share card served from the same origin", async () =
   const page = await (await get("/")).text();
   expect(page).toContain('content="http://localhost/og.jpg"');
   expect(page).toContain('content="summary_large_image"');
+  expect(page).toContain('<link rel="canonical" href="http://localhost/" />');
   const res = await get("/og.jpg");
   expect(res.status).toBe(200);
   expect(res.headers.get("Content-Type")).toBe("image/jpeg");
