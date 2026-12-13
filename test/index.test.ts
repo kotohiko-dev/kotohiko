@@ -30,7 +30,7 @@ test("the API rejects requests that did not pass Cloudflare Access", async () =>
 test("status reports users by status and forwarded posts", async () => {
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO users (bsky_did, bsky_handle, app_password_enc, status) VALUES ('did:plc:a', 'a', 'enc', 'active'), ('did:plc:b', 'b', 'enc', 'waitlist')",
+      "INSERT INTO users (bsky_did, bsky_handle, app_password_enc, status, source) VALUES ('did:plc:a', 'a', 'enc', 'active', 'devhunt'), ('did:plc:b', 'b', 'enc', 'waitlist', NULL)",
     ),
     env.DB.prepare(
       "INSERT INTO posts (x_id, bsky_uri, bsky_cid, user_id) VALUES ('20', 'at://p/20', 'c', 1)",
@@ -44,10 +44,12 @@ test("status reports users by status and forwarded posts", async () => {
   );
   const body = await res.json<{
     users: Record<string, number>;
+    sources: Record<string, number>;
     forwarded: number;
     latest: { x_id: string }[];
   }>();
   expect(body.users).toEqual({ active: 1, waitlist: 1 });
+  expect(body.sources).toEqual({ devhunt: 1, unknown: 1 });
   expect(body.forwarded).toBe(1);
   expect(body.latest.map((p) => p.x_id)).toEqual(["20"]);
 });

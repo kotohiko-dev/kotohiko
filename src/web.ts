@@ -26,6 +26,25 @@ type Env2 = { Bindings: Env; Variables: { account: Account } };
 
 const COOKIE = "session";
 
+const SOURCE = /^[a-z0-9][a-z0-9.-]{0,63}$/;
+
+const validSource = (value: string | null | undefined) => {
+  const source = value?.trim().toLowerCase();
+  return source && SOURCE.test(source) ? source : undefined;
+};
+
+export function signupSource(
+  url: string,
+  referer: string | undefined,
+): string | undefined {
+  const { searchParams, hostname } = new URL(url);
+  const tagged = searchParams.get("ref") ?? searchParams.get("utm_source");
+  if (tagged) return validSource(tagged);
+  if (!referer || !URL.canParse(referer)) return undefined;
+  const from = new URL(referer).hostname;
+  return from === hostname ? undefined : validSource(from);
+}
+
 const MESSAGES: Record<
   Exclude<VerifyResult, "active" | "waitlist" | "unchanged">,
   string
@@ -238,21 +257,29 @@ web.get("/", async (c) => {
   if (did && (await findAccount(c.env, did))) {
     return c.redirect("/dashboard");
   }
-  return c.html(landingPage(new URL(c.req.url).origin));
+  return c.html(
+    landingPage(
+      new URL(c.req.url).origin,
+      undefined,
+      signupSource(c.req.url, c.req.header("Referer")),
+    ),
+  );
 });
 
 web.post("/login", sameOrigin, async (c) => {
   const form = await c.req.formData();
   const handle = String(form.get("handle") ?? "").trim();
   const password = String(form.get("password") ?? "");
+  const source = validSource(String(form.get("source") ?? ""));
   let did: string;
   try {
-    did = await signIn(c.env, handle, password);
+    did = await signIn(c.env, handle, password, source ?? null);
   } catch {
     return c.html(
       landingPage(
         new URL(c.req.url).origin,
         "Bluesky did not accept that handle and app password. Check both and try again.",
+        source,
       ),
       401,
     );
