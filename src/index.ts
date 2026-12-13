@@ -41,13 +41,14 @@ app.get("/api/status", async (c) => {
 
 app.route("/", web);
 
-app.notFound((c) =>
-  wantsMarkdown(c.req.header("Accept"))
+app.notFound((c) => {
+  c.header("Vary", "Accept");
+  return wantsMarkdown(c.req.header("Accept"))
     ? c.body(notFoundMarkdown(new URL(c.req.url).origin), 404, {
         "Content-Type": "text/markdown; charset=utf-8",
       })
-    : c.text("404 Not Found", 404),
-);
+    : c.text("404 Not Found", 404);
+});
 
 export default {
   fetch: app.fetch,

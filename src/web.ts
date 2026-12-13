@@ -252,7 +252,13 @@ web.get("/proof/:file", (c) => {
 });
 
 export const wantsMarkdown = (accept: string | undefined) =>
-  accept?.includes("text/markdown") ?? false;
+  (accept ?? "").split(",").some((range) => {
+    const [type, ...params] = range
+      .split(";")
+      .map((part) => part.trim().toLowerCase());
+    const q = params.find((param) => param.startsWith("q="));
+    return type === "text/markdown" && (!q || Number(q.slice(2)) > 0);
+  });
 
 const MARKDOWN: Record<string, (origin: string) => string> = {
   "/": landingMarkdown,

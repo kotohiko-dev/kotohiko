@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { promoteWaitlist, verificationCode } from "../src/account.ts";
 import { app } from "../src/index.ts";
 import type { Profile } from "../src/socialdata.ts";
-import { signupSource } from "../src/web.ts";
+import { signupSource, wantsMarkdown } from "../src/web.ts";
 import { xIdAt } from "../src/xid.ts";
 
 let profile: Profile | null = null;
@@ -373,6 +373,16 @@ test("public pages answer in Markdown when asked, and say so in HTML", async () 
   expect(privacyMd).toContain("- **Cloudflare, Inc.**");
 });
 
+test("Markdown is chosen only when the Accept header allows it", () => {
+  expect(wantsMarkdown("text/markdown")).toBe(true);
+  expect(wantsMarkdown("text/html, text/markdown;q=0.5")).toBe(true);
+  expect(wantsMarkdown("TEXT/Markdown ; Q=1")).toBe(true);
+  expect(wantsMarkdown("text/html, text/markdown;q=0")).toBe(false);
+  expect(wantsMarkdown("text/markdown;q=0.0")).toBe(false);
+  expect(wantsMarkdown("text/html")).toBe(false);
+  expect(wantsMarkdown(undefined)).toBe(false);
+});
+
 test("robots.txt and the sitemap point agents at the public pages", async () => {
   const robots = await (await get("/robots.txt")).text();
   expect(robots).toContain(
@@ -402,8 +412,10 @@ test("a missing page is a 404, in Markdown when asked", async () => {
   );
   expect(md.status).toBe(404);
   expect(await md.text()).toContain("[Sitemap](http://localhost/sitemap.xml)");
+  expect(md.headers.get("Vary")).toBe("Accept");
   const plain = await get("/nope");
   expect(plain.status).toBe(404);
+  expect(plain.headers.get("Vary")).toBe("Accept");
   expect(plain.headers.get("Content-Type")).toContain("text/plain");
 });
 
