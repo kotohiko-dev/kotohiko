@@ -20,7 +20,7 @@ Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
 ## How it works
 
-- Every 15 minutes, Cloudflare Cron Triggers start Kotohiko on Cloudflare Workers. It searches X through [SocialData](https://socialdata.tools/) for new posts by all users at once, then puts one message per user on Cloudflare Queues. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
+- Every 15 minutes, Cloudflare Cron Triggers start Kotohiko on Cloudflare Workers. It searches X through [SocialData](https://socialdata.tools/) for new posts by several users in each search, splitting users into groups so each query stays short, then puts one message per user on Cloudflare Queues. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
 - It forwards your posts and your replies to yourself (threads). Reposts, quotes, and replies to other people are not forwarded.
 - Text, links, images, videos, GIFs, and link cards are carried over. Threads stay threads on Bluesky.
 - Videos longer than 3 minutes, or that Bluesky cannot process, are replaced with a link to the post on X.
