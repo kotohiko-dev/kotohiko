@@ -104,7 +104,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
    npm run deploy -- --secrets-file .dev.vars
    ```
 
-   Later deploys keep the secrets, so `npm run deploy` is enough. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
+   Later deploys keep the secrets, so `npm run deploy` is enough. When you update to a newer version, apply its D1 migrations first with `npx cf d1 migrations apply <DATABASE_ID>`, then run `npm run deploy`. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
 
 7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
 

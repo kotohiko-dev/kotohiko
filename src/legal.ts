@@ -130,6 +130,11 @@ export const privacy = html`<article class="prose">
       Your forwarding status (active, paused, or waiting) and the ID of the
       last X post that was checked.
     </li>
+    <li>
+      Where you came from when you signed up: the site that linked to Kotohiko,
+      such as news.ycombinator.com, or a short tag in the link. We use it only
+      to count which places bring new users.
+    </li>
   </ul>
   <p>
     We do not keep the text, images, or videos of your posts. On their way from
@@ -147,8 +152,10 @@ export const privacy = html`<article class="prose">
   <h2>Why we use it</h2>
   <p>
     We use this data only to provide the forwarding you sign up for, which is
-    our legal basis for processing it, and to keep the service secure. We do
-    not use it for advertising or profiling.
+    our legal basis for processing it, and to keep the service secure. We
+    also count where new users come from and how many people visit, to see
+    which places to tell about Kotohiko. We do not use any of it for
+    advertising or profiling.
   </p>
 
   <h2>Cookies</h2>
@@ -163,7 +170,10 @@ export const privacy = html`<article class="prose">
     <li>
       <b>Cloudflare, Inc.</b> (United States) runs the service and stores the
       data above (Cloudflare Workers and D1), holds new posts briefly in a
-      queue (Cloudflare Queues), and keeps request logs.
+      queue (Cloudflare Queues), and keeps request logs. Its Web Analytics
+      counts visits to our pages without cookies: your browser sends the page
+      address, the site that linked to it, and browser and timing details, and
+      Cloudflare reports them to us only as totals.
     </li>
     <li>
       <b>SocialData</b> (United Kingdom; its privacy policy names Appstream

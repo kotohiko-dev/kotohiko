@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { promoteWaitlist, verificationCode } from "../src/account.ts";
 import { app } from "../src/index.ts";
 import type { Profile } from "../src/socialdata.ts";
+import { signupSource } from "../src/web.ts";
 import { xIdAt } from "../src/xid.ts";
 
 let profile: Profile | null = null;
@@ -287,6 +288,49 @@ test("the terms and privacy pages are public and linked from sign-in", async () 
   const start = await (await get("/")).text();
   expect(start).toContain('href="/terms"');
   expect(start).toContain('href="/privacy"');
+});
+
+test("the signup source comes from the link tag or the referring site", () => {
+  const home = "https://kotohiko.com/";
+  expect(signupSource(`${home}?ref=DevHunt`, undefined)).toBe("devhunt");
+  expect(signupSource(`${home}?utm_source=producthunt`, undefined)).toBe(
+    "producthunt",
+  );
+  expect(signupSource(home, "https://news.ycombinator.com/item?id=1")).toBe(
+    "news.ycombinator.com",
+  );
+  expect(signupSource(home, "https://kotohiko.com/privacy")).toBeUndefined();
+  expect(signupSource(home, "not a url")).toBeUndefined();
+  expect(signupSource(`${home}?ref=<b>`, undefined)).toBeUndefined();
+});
+
+test("signing up keeps where the user came from, once", async () => {
+  const page = await (
+    await app.request(
+      "/",
+      { headers: { Referer: "https://news.ycombinator.com/" } },
+      env,
+    )
+  ).text();
+  expect(page).toContain('name="source" value="news.ycombinator.com"');
+
+  const login = (source: string) =>
+    post("/login", {
+      handle: "me.bsky.social",
+      password: "app-password",
+      source,
+    });
+  await login("news.ycombinator.com");
+  expect((await user())?.source).toBe("news.ycombinator.com");
+  await login("devhunt");
+  expect((await user())?.source).toBe("news.ycombinator.com");
+
+  await post("/login", {
+    handle: "other.bsky.social",
+    password: "app-password",
+    source: "<script>",
+  });
+  expect((await user("other.bsky.social"))?.source).toBeNull();
 });
 
 test("only the home page loads the DevHunt badge", async () => {
