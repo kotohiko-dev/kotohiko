@@ -192,4 +192,5 @@ export const landingPage = (origin: string, error?: string) =>
       </section>`,
     "landing",
     origin,
+    !error,
   );

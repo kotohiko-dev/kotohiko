@@ -445,6 +445,11 @@ export const STYLE = html`<style>
     border-top: 1px solid var(--line);
   }
   footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
     padding: 20px 24px;
     font-size: 12px;
     color: var(--faint);
@@ -452,6 +457,9 @@ export const STYLE = html`<style>
   }
   footer a {
     color: var(--faint);
+  }
+  footer .badge {
+    display: block;
   }
   main.landing {
     max-width: 1180px;
@@ -762,12 +770,26 @@ const social = (title: string, origin: string) =>
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />`;
 
+const DEVHUNT_BADGE = html`<a
+  class="badge"
+  href="https://devhunt.org/tool/kotohiko"
+  title="Kotohiko on DevHunt"
+  ><img
+    src="https://devhunt.org/badge/kotohiko.svg"
+    alt="Kotohiko - Featured on DevHunt"
+    width="220"
+    height="54"
+    loading="lazy"
+    referrerpolicy="no-referrer"
+/></a>`;
+
 export const page = (
   title: string,
   side: Body,
   body: Body,
   width: "" | "wide" | "landing" = "",
   origin?: string,
+  badge = false,
 ) =>
   html`<!doctype html>
     <html lang="en">
@@ -791,10 +813,13 @@ ${origin ? social(title, origin) : ""}
         </header>
         <main class="${width}">${body}</main>
         <footer>
-          Kotohiko is open source (MIT) ·
-          <a href="${REPO}">Source on GitHub</a> ·
-          <a href="/terms">Terms</a> ·
-          <a href="/privacy">Privacy</a>
+          <span>
+            Kotohiko is open source (MIT) ·
+            <a href="${REPO}">Source on GitHub</a> ·
+            <a href="/terms">Terms</a> ·
+            <a href="/privacy">Privacy</a>
+          </span>
+          ${badge ? DEVHUNT_BADGE : ""}
         </footer>
       </body>
     </html>`;
