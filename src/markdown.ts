@@ -1,4 +1,5 @@
 import { REPO } from "./layout.ts";
+import { PRIVACY_UPDATED, UPDATED } from "./legal.ts";
 
 const ENTITIES: Record<string, string> = {
   "&amp;": "&",
@@ -86,10 +87,21 @@ Sitemap: ${origin}/sitemap.xml
 
 export const PUBLIC_PATHS = ["/", "/terms", "/privacy"];
 
+const isoDate = (date: string) =>
+  new Date(`${date} UTC`).toISOString().slice(0, 10);
+
+const LASTMOD: Record<string, string> = {
+  "/terms": isoDate(UPDATED),
+  "/privacy": isoDate(PRIVACY_UPDATED),
+};
+
 export const sitemap = (
   origin: string,
 ) => `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${PUBLIC_PATHS.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join("\n")}
+${PUBLIC_PATHS.map(
+  (path) =>
+    `  <url><loc>${origin}${path}</loc>${LASTMOD[path] ? `<lastmod>${LASTMOD[path]}</lastmod>` : ""}</url>`,
+).join("\n")}
 </urlset>
 `;

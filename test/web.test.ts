@@ -386,6 +386,12 @@ test("robots.txt and the sitemap point agents at the public pages", async () => 
   for (const path of ["/", "/terms", "/privacy"]) {
     expect(xml).toContain(`<loc>http://localhost${path}</loc>`);
   }
+  expect(xml).toContain(
+    "<loc>http://localhost/terms</loc><lastmod>2026-12-07</lastmod>",
+  );
+  expect(xml).toContain(
+    "<loc>http://localhost/privacy</loc><lastmod>2026-12-13</lastmod>",
+  );
 });
 
 test("a missing page is a 404, in Markdown when asked", async () => {
