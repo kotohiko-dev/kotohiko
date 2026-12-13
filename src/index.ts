@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { forwardUser } from "./forward.ts";
+import { notFoundMarkdown } from "./markdown.ts";
 import { type Job, poll } from "./poll.ts";
-import { web } from "./web.ts";
+import { wantsMarkdown, web } from "./web.ts";
 
 export const app = new Hono<{ Bindings: Env }>();
 
@@ -13,25 +14,41 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/status", async (c) => {
   const db = c.env.DB;
-  const [{ results: users }, count, { results: latest }] = await Promise.all([
-    db
-      .prepare("SELECT status, count(*) AS n FROM users GROUP BY status")
-      .all<{ status: string; n: number }>(),
-    db.prepare("SELECT count(*) AS n FROM posts").first<number>("n"),
-    db
-      .prepare(
-        "SELECT x_id, bsky_uri, user_id, created_at FROM posts ORDER BY created_at DESC LIMIT 5",
-      )
-      .all(),
-  ]);
+  const [{ results: users }, { results: sources }, count, { results: latest }] =
+    await Promise.all([
+      db
+        .prepare("SELECT status, count(*) AS n FROM users GROUP BY status")
+        .all<{ status: string; n: number }>(),
+      db
+        .prepare(
+          "SELECT coalesce(source, '(none)') AS source, count(*) AS n FROM users GROUP BY 1",
+        )
+        .all<{ source: string; n: number }>(),
+      db.prepare("SELECT count(*) AS n FROM posts").first<number>("n"),
+      db
+        .prepare(
+          "SELECT x_id, bsky_uri, user_id, created_at FROM posts ORDER BY created_at DESC LIMIT 5",
+        )
+        .all(),
+    ]);
   return c.json({
     users: Object.fromEntries(users.map((row) => [row.status, row.n])),
+    sources: Object.fromEntries(sources.map((row) => [row.source, row.n])),
     forwarded: count,
     latest,
   });
 });
 
 app.route("/", web);
+
+app.notFound((c) => {
+  c.header("Vary", "Accept");
+  return wantsMarkdown(c.req.header("Accept"))
+    ? c.body(notFoundMarkdown(new URL(c.req.url).origin), 404, {
+        "Content-Type": "text/markdown; charset=utf-8",
+      })
+    : c.text("404 Not Found", 404);
+});
 
 export default {
   fetch: app.fetch,

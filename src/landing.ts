@@ -1,13 +1,14 @@
 import { html } from "hono/html";
 import { ARROW, alert, page, REPO } from "./layout.ts";
 
-const signInForm = (error?: string) => html`<form
+const signInForm = (error?: string, source?: string) => html`<form
   method="post"
   action="/login"
   class="hero-form"
   id="signin"
 >
   ${alert(error)}
+  ${source ? html`<input type="hidden" name="source" value="${source}" />` : ""}
   <div class="fields">
     <label
       >Bluesky handle
@@ -108,7 +109,7 @@ const proofPair = html`<figure class="proof">
   </figure>
 </figure>`;
 
-export const landingPage = (origin: string, error?: string) =>
+export const landingPage = (origin: string, error?: string, source?: string) =>
   page(
     "Kotohiko · Forward your X posts to Bluesky",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
@@ -121,7 +122,7 @@ export const landingPage = (origin: string, error?: string) =>
             with threads, images, videos, and link cards.
           </p>
         </div>
-        ${proofPair} ${signInForm(error)}
+        ${proofPair} ${signInForm(error, source)}
       </section>
 
       <section class="band" aria-labelledby="carry-heading">

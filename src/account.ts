@@ -18,16 +18,18 @@ export async function signIn(
   env: Env,
   handle: string,
   password: string,
+  source: string | null = null,
 ): Promise<string> {
   const identifier = handle.replace(/^@/, "");
   const session = await createSession(identifier, password);
   const id = await env.DB.prepare(
-    "INSERT INTO users (bsky_did, bsky_handle, app_password_enc) VALUES (?1, ?2, ?3) ON CONFLICT (bsky_did) DO UPDATE SET bsky_handle = ?2, app_password_enc = ?3 RETURNING bsky_did",
+    "INSERT INTO users (bsky_did, bsky_handle, app_password_enc, source) VALUES (?1, ?2, ?3, ?4) ON CONFLICT (bsky_did) DO UPDATE SET bsky_handle = ?2, app_password_enc = ?3 RETURNING bsky_did",
   )
     .bind(
       session.did,
       session.handle ?? identifier,
       await encrypt(env.ENCRYPTION_KEY, password),
+      source,
     )
     .first<string>("bsky_did");
   if (id === null) throw new Error("could not save the user");

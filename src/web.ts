@@ -20,11 +20,37 @@ import {
 import { landingPage } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
+import {
+  landingMarkdown,
+  PUBLIC_PATHS,
+  proseMarkdown,
+  robots,
+  sitemap,
+} from "./markdown.ts";
 import { og, proof } from "./proof.ts";
 
 type Env2 = { Bindings: Env; Variables: { account: Account } };
 
 const COOKIE = "session";
+
+const SOURCE = /^[a-z0-9][a-z0-9.-]{0,63}$/;
+
+const validSource = (value: string | null | undefined) => {
+  const source = value?.trim().toLowerCase();
+  return source && SOURCE.test(source) ? source : undefined;
+};
+
+export function signupSource(
+  url: string,
+  referer: string | undefined,
+): string | undefined {
+  const { searchParams, hostname } = new URL(url);
+  const tagged = searchParams.get("ref") ?? searchParams.get("utm_source");
+  if (tagged) return validSource(tagged);
+  if (!referer || !URL.canParse(referer)) return undefined;
+  const from = new URL(referer).hostname;
+  return from === hostname ? undefined : validSource(from);
+}
 
 const MESSAGES: Record<
   Exclude<VerifyResult, "active" | "waitlist" | "unchanged">,
@@ -225,6 +251,45 @@ web.get("/proof/:file", (c) => {
   });
 });
 
+export const wantsMarkdown = (accept: string | undefined) =>
+  (accept ?? "").split(",").some((range) => {
+    const [type, ...params] = range
+      .split(";")
+      .map((part) => part.trim().toLowerCase());
+    const q = params.find((param) => param.startsWith("q="));
+    return type === "text/markdown" && (!q || Number(q.slice(2)) > 0);
+  });
+
+const MARKDOWN: Record<string, (origin: string) => string> = {
+  "/": landingMarkdown,
+  "/terms": () => proseMarkdown(String(terms)),
+  "/privacy": () => proseMarkdown(String(privacy)),
+};
+
+for (const path of PUBLIC_PATHS) {
+  web.get(path, async (c, next) => {
+    c.header("Vary", "Accept");
+    if (wantsMarkdown(c.req.header("Accept"))) {
+      return c.body(MARKDOWN[path](new URL(c.req.url).origin), 200, {
+        "Content-Type": "text/markdown; charset=utf-8",
+      });
+    }
+    c.header(
+      "Link",
+      `<${path}>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"`,
+    );
+    await next();
+  });
+}
+
+web.get("/robots.txt", (c) => c.text(robots(new URL(c.req.url).origin)));
+
+web.get("/sitemap.xml", (c) =>
+  c.body(sitemap(new URL(c.req.url).origin), 200, {
+    "Content-Type": "application/xml; charset=utf-8",
+  }),
+);
+
 web.get("/terms", (c) =>
   c.html(page("Terms of Service · Kotohiko", legalSide, terms, "wide")),
 );
@@ -238,21 +303,29 @@ web.get("/", async (c) => {
   if (did && (await findAccount(c.env, did))) {
     return c.redirect("/dashboard");
   }
-  return c.html(landingPage(new URL(c.req.url).origin));
+  return c.html(
+    landingPage(
+      new URL(c.req.url).origin,
+      undefined,
+      signupSource(c.req.url, c.req.header("Referer")),
+    ),
+  );
 });
 
 web.post("/login", sameOrigin, async (c) => {
   const form = await c.req.formData();
   const handle = String(form.get("handle") ?? "").trim();
   const password = String(form.get("password") ?? "");
+  const source = validSource(String(form.get("source") ?? ""));
   let did: string;
   try {
-    did = await signIn(c.env, handle, password);
+    did = await signIn(c.env, handle, password, source ?? null);
   } catch {
     return c.html(
       landingPage(
         new URL(c.req.url).origin,
         "Bluesky did not accept that handle and app password. Check both and try again.",
+        source,
       ),
       401,
     );

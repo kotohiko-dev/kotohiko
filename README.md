@@ -20,7 +20,7 @@ Prefer to run it yourself? See [Deploy your own](#deploy-your-own).
 
 ## How it works
 
-- Every 15 minutes, Cloudflare Cron Triggers start Kotohiko on Cloudflare Workers. It searches X through [SocialData](https://socialdata.tools/) for new posts by all users at once, then puts one message per user on Cloudflare Queues. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
+- Every 15 minutes, Cloudflare Cron Triggers start Kotohiko on Cloudflare Workers. It searches X through [SocialData](https://socialdata.tools/) for new posts by several users in each search, splitting users into groups so each query stays short, then puts one message per user on Cloudflare Queues. Each message posts that user's new posts to Bluesky with their app password. One Worker can forward for several people.
 - It forwards your posts and your replies to yourself (threads). Reposts, quotes, and replies to other people are not forwarded.
 - Text, links, images, videos, GIFs, and link cards are carried over. Threads stay threads on Bluesky.
 - Videos longer than 3 minutes, or that Bluesky cannot process, are replaced with a link to the post on X.
@@ -104,7 +104,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
    npm run deploy -- --secrets-file .dev.vars
    ```
 
-   Later deploys keep the secrets, so `npm run deploy` is enough. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
+   Later deploys keep the secrets, so `npm run deploy` is enough. When you update to a newer version, apply its D1 migrations first with `npx cf d1 migrations apply <DATABASE_ID>`, then run `npm run deploy`. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
 
 7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
 
