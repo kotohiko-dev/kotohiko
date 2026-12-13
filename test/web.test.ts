@@ -344,6 +344,75 @@ test("only the home page loads the DevHunt badge", async () => {
   expect(await failed.text()).not.toContain(badge);
 });
 
+test("public pages answer in Markdown when asked, and say so in HTML", async () => {
+  const md = { Accept: "text/markdown" };
+  for (const [path, heading] of [
+    ["/", "# Kotohiko"],
+    ["/terms", "# Terms of Service"],
+    ["/privacy", "# Privacy Policy"],
+  ]) {
+    const res = await app.request(path, { headers: md }, env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/markdown");
+    expect(res.headers.get("Vary")).toBe("Accept");
+    const text = await res.text();
+    expect(text).toContain(heading);
+    expect(text).not.toMatch(/<[a-z/]/);
+
+    const page = await get(path);
+    expect(page.headers.get("Content-Type")).toContain("text/html");
+    expect(page.headers.get("Vary")).toBe("Accept");
+    expect(page.headers.get("Link")).toContain('type="text/markdown"');
+  }
+  const privacyMd = await (
+    await app.request("/privacy", { headers: md }, env)
+  ).text();
+  expect(privacyMd).toContain(
+    "[privacy@kotohiko.com](mailto:privacy@kotohiko.com)",
+  );
+  expect(privacyMd).toContain("- **Cloudflare, Inc.**");
+});
+
+test("robots.txt and the sitemap point agents at the public pages", async () => {
+  const robots = await (await get("/robots.txt")).text();
+  expect(robots).toContain(
+    "Content-Signal: search=yes, ai-input=yes, ai-train=no",
+  );
+  expect(robots).toContain("Disallow: /dashboard");
+  expect(robots).toContain("Sitemap: http://localhost/sitemap.xml");
+  const sitemap = await get("/sitemap.xml");
+  expect(sitemap.headers.get("Content-Type")).toContain("application/xml");
+  const xml = await sitemap.text();
+  for (const path of ["/", "/terms", "/privacy"]) {
+    expect(xml).toContain(`<loc>http://localhost${path}</loc>`);
+  }
+});
+
+test("a missing page is a 404, in Markdown when asked", async () => {
+  const md = await app.request(
+    "/nope",
+    { headers: { Accept: "text/markdown" } },
+    env,
+  );
+  expect(md.status).toBe(404);
+  expect(await md.text()).toContain("[Sitemap](http://localhost/sitemap.xml)");
+  const plain = await get("/nope");
+  expect(plain.status).toBe(404);
+  expect(plain.headers.get("Content-Type")).toContain("text/plain");
+});
+
+test("the landing page describes the app as structured data", async () => {
+  const page = await (await get("/")).text();
+  const json = page.match(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+  )?.[1];
+  expect(JSON.parse(json ?? "")).toMatchObject({
+    "@type": "WebApplication",
+    name: "Kotohiko",
+    url: "http://localhost/",
+  });
+});
+
 test("every page links the favicon, which is served as SVG", async () => {
   const page = await (await get("/")).text();
   expect(page).toContain('href="/favicon.svg"');
