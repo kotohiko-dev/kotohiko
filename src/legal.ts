@@ -2,6 +2,8 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
+const PRIVACY_UPDATED = "December 13, 2026";
+
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 
 const EMAIL = "privacy@kotohiko.com";
@@ -99,7 +101,7 @@ export const terms = html`<article class="prose">
 
 export const privacy = html`<article class="prose">
   <h1>Privacy Policy</h1>
-  <p class="lead">Last updated: ${UPDATED}</p>
+  <p class="lead">Last updated: ${PRIVACY_UPDATED}</p>
 
   <h2>Who we are</h2>
   <p>
@@ -171,6 +173,12 @@ export const privacy = html`<article class="prose">
     <li>
       <b>Bluesky Social, PBC</b> (United States) receives the posts we forward,
       using your app password.
+    </li>
+    <li>
+      <b>DevHunt</b> serves the badge at the bottom of the home page. When you
+      open the home page, your browser loads the badge image from DevHunt,
+      which receives your IP address and browser details. No other page loads
+      it.
     </li>
   </ul>
   <p>
