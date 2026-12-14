@@ -19,22 +19,23 @@ const total = (counts: Count[]) => counts.reduce((sum, { n }) => sum + n, 0);
 
 export async function usageReport(env: Env, now: number) {
   const since = sqlTime(now - DAY);
+  const until = sqlTime(now);
   const [statuses, signups, forwarded, posters, all] = await env.DB.batch<
-    Count | { n: number }
+    Count | { n: number; last?: string | null }
   >([
     env.DB.prepare(
       "SELECT status AS key, count(*) AS n FROM users GROUP BY status ORDER BY status",
     ),
     env.DB.prepare(
-      "SELECT coalesce(source, '(none)') AS key, count(*) AS n FROM users WHERE created_at >= ?1 GROUP BY 1 ORDER BY 2 DESC, 1",
-    ).bind(since),
+      "SELECT coalesce(source, '(none)') AS key, count(*) AS n FROM users WHERE created_at >= ?1 AND created_at < ?2 GROUP BY 1 ORDER BY 2 DESC, 1",
+    ).bind(since, until),
     env.DB.prepare(
-      "SELECT count(*) AS n FROM posts WHERE created_at >= ?1",
-    ).bind(since),
+      "SELECT count(*) AS n FROM posts WHERE created_at >= ?1 AND created_at < ?2",
+    ).bind(since, until),
     env.DB.prepare(
-      "SELECT count(DISTINCT user_id) AS n FROM posts WHERE created_at >= ?1",
-    ).bind(since),
-    env.DB.prepare("SELECT count(*) AS n FROM posts"),
+      "SELECT count(DISTINCT user_id) AS n FROM posts WHERE created_at >= ?1 AND created_at < ?2",
+    ).bind(since, until),
+    env.DB.prepare("SELECT count(*) AS n, max(created_at) AS last FROM posts"),
   ]);
   const byStatus = statuses.results as Count[];
   const bySource = signups.results as Count[];
@@ -44,13 +45,14 @@ export async function usageReport(env: Env, now: number) {
   const active = byStatus.find(({ key }) => key === "active")?.n ?? 0;
   const newUsers = total(bySource);
   const posts = (forwarded.results[0] as { n: number }).n;
+  const lastPost = (all.results[0] as { last: string | null }).last;
   const subject = `Kotohiko: ${active} active, ${
     newUsers === 0
       ? "no new sign-ups"
       : `+${newUsers} sign-up${newUsers === 1 ? "" : "s"}`
   }, ${posts} forwarded`;
   const text = [
-    `Kotohiko usage for the 24 hours up to ${sqlTime(now)} UTC`,
+    `Kotohiko usage for the 24 hours up to ${until} UTC`,
     "",
     "Users by status:",
     ...lines(byStatus),
@@ -61,6 +63,7 @@ export async function usageReport(env: Env, now: number) {
     "",
     `Posts forwarded: ${posts}, for ${(posters.results[0] as { n: number }).n} user(s)`,
     `Posts forwarded in total: ${(all.results[0] as { n: number }).n}`,
+    `Last post forwarded: ${lastPost ? `${lastPost} UTC` : "never"}`,
     "",
   ].join("\n");
   return { subject, text };
