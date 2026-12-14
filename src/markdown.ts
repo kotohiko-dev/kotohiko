@@ -56,6 +56,10 @@ Not forwarded:
 2. Prove your X account with a code in your bio.
 3. Post on X as usual. New public posts appear on Bluesky within 15 minutes.
 
+## Coming next
+
+Kotohiko is adding Instagram Reels to TikTok and X to Threads. They stay free and open source. Leave your email at ${origin}/#notify to hear once when a route you pick opens.
+
 ## Your accounts stay yours
 
 Kotohiko never asks for your X password or your main Bluesky password. It stores your Bluesky app password encrypted, and you can revoke it in Bluesky at any time. Pause or delete your account on your dashboard whenever you like.

@@ -17,7 +17,7 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
-import { landingPage } from "./landing.ts";
+import { landingPage, ROUTES } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import {
@@ -309,6 +309,44 @@ web.get("/", async (c) => {
       undefined,
       signupSource(c.req.url, c.req.header("Referer")),
     ),
+  );
+});
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+web.post("/notify", sameOrigin, async (c) => {
+  const form = await c.req.formData();
+  const email = String(form.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const routes = [...new Set(form.getAll("route").map(String))].filter(
+    (value) => Object.hasOwn(ROUTES, value),
+  );
+  const ok = email.length <= 254 && EMAIL.test(email) && routes.length > 0;
+  if (ok) {
+    await c.env.DB.batch(
+      routes.map((value) =>
+        c.env.DB.prepare(
+          "INSERT OR IGNORE INTO interest (email, route) VALUES (?1, ?2)",
+        ).bind(email, value),
+      ),
+    );
+  }
+  return c.html(
+    page(
+      "Kotohiko",
+      legalSide,
+      ok
+        ? html`<h1>You are on the list</h1>
+            <p class="lead">
+              We will email you once when a route you picked opens.
+            </p>
+            <p><a href="/">Back to Kotohiko</a></p>`
+        : html`<h1>Check the form</h1>
+            <p class="lead">Pick at least one route and enter a valid email.</p>
+            <p><a href="/#notify">Back to the form</a></p>`,
+    ),
+    ok ? 200 : 400,
   );
 });
 

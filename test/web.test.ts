@@ -14,6 +14,7 @@ beforeEach(async () => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts"),
     env.DB.prepare("DELETE FROM users"),
+    env.DB.prepare("DELETE FROM interest"),
   ]);
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -465,4 +466,39 @@ test("the landing page serves its proof screenshots", async () => {
   }
   expect((await get("/proof/other.webp")).status).toBe(404);
   expect((await get("/proof/constructor.webp")).status).toBe(404);
+});
+
+test("notify stores the email once per picked route", async () => {
+  const body = new URLSearchParams([
+    ["email", " Me@Example.com "],
+    ["route", "instagram-tiktok"],
+    ["route", "x-threads"],
+    ["route", "instagram-tiktok"],
+    ["route", "unknown"],
+  ]);
+  const send = () =>
+    app.request(
+      "/notify",
+      { method: "POST", headers: { Origin: ORIGIN }, body },
+      env,
+    );
+  expect((await send()).status).toBe(200);
+  expect((await send()).status).toBe(200);
+  const { results } = await env.DB.prepare(
+    "SELECT email, route FROM interest ORDER BY route",
+  ).all();
+  expect(results).toEqual([
+    { email: "me@example.com", route: "instagram-tiktok" },
+    { email: "me@example.com", route: "x-threads" },
+  ]);
+});
+
+test("notify rejects a bad email or no route", async () => {
+  expect(
+    (await post("/notify", { email: "nope", route: "x-threads" })).status,
+  ).toBe(400);
+  expect((await post("/notify", { email: "me@example.com" })).status).toBe(400);
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM interest").first("n"),
+  ).toBe(0);
 });

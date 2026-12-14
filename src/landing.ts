@@ -1,6 +1,11 @@
 import { html } from "hono/html";
 import { ARROW, alert, page, REPO } from "./layout.ts";
 
+export const ROUTES: Record<string, string> = {
+  "instagram-tiktok": "Instagram Reels to TikTok",
+  "x-threads": "X to Threads",
+};
+
 const signInForm = (error?: string, source?: string) => html`<form
   method="post"
   action="/login"
@@ -183,6 +188,37 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             <a href="${REPO}">Source on GitHub</a> ·
             <a href="${REPO}#deploy-your-own">Deploy your own</a>
           </p>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="next-heading">
+        <h2 class="section-title" id="next-heading">Coming next</h2>
+        <div class="columns">
+          <p>
+            Kotohiko is adding more routes. They stay free and open source, and
+            you can still run your own copy. Leave your email to hear once when
+            a route you pick opens.
+          </p>
+          <form method="post" action="/notify" class="notify" id="notify">
+            <div class="fields">
+              ${Object.entries(ROUTES).map(
+                ([value, label]) =>
+                  html`<label class="confirm"
+                    ><input type="checkbox" name="route" value="${value}" />
+                    ${label}</label
+                  >`,
+              )}
+              <label
+                >Email
+                <input type="email" name="email" autocomplete="email" required
+              /></label>
+              <button class="secondary block" type="submit">Notify me</button>
+              <p class="help">
+                We use your email only for this, then delete it. See the
+                <a href="/privacy">Privacy Policy</a>.
+              </p>
+            </div>
+          </form>
         </div>
       </section>
 

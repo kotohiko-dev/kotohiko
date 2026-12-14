@@ -440,6 +440,9 @@ export const STYLE = html`<style>
     margin: 3px 0 0;
     accent-color: var(--danger);
   }
+  .notify .confirm input {
+    accent-color: var(--accent);
+  }
   .delete {
     padding: 14px 16px;
     border-top: 1px solid var(--line);
