@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { forwardUser } from "./forward.ts";
 import { notFoundMarkdown } from "./markdown.ts";
 import { type Job, poll } from "./poll.ts";
+import { REPORT_CRON, sendReport } from "./report.ts";
 import { wantsMarkdown, web } from "./web.ts";
 
 export const app = new Hono<{ Bindings: Env }>();
@@ -52,7 +53,11 @@ app.notFound((c) => {
 
 export default {
   fetch: app.fetch,
-  async scheduled(_controller, env) {
+  async scheduled(controller, env) {
+    if (controller.cron === REPORT_CRON) {
+      await sendReport(env, controller.scheduledTime);
+      return;
+    }
     await poll(env);
   },
   async queue(batch: MessageBatch<Job>, env) {

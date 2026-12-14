@@ -42,4 +42,5 @@ jobs:
       - name: Deploy
         env:
           KOTOHIKO_DOMAIN: ${{ vars.KOTOHIKO_DOMAIN }}
+          KOTOHIKO_REPORT_TO: ${{ vars.KOTOHIKO_REPORT_TO }}
         run: npm run deploy

@@ -84,10 +84,11 @@ GitHub Actions secrets:
 
 GitHub Actions variables:
 
-| Variable          | Used by | Value                                                                                                |
-| ----------------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| `D1_DATABASE_ID`  | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`)                                                  |
-| `KOTOHIKO_DOMAIN` | Deploy  | Optional. A custom domain in your Cloudflare account to attach the Worker to, such as `kotohiko.com` |
+| Variable             | Used by | Value                                                                                                                                                                                            |
+| -------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `D1_DATABASE_ID`     | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`)                                                                                                                                              |
+| `KOTOHIKO_DOMAIN`    | Deploy  | Optional. A custom domain in your Cloudflare account to attach the Worker to, such as `kotohiko.com`                                                                                             |
+| `KOTOHIKO_REPORT_TO` | Deploy  | Optional. An Email Routing destination address that gets a daily usage report at 12:00 UTC, sent from `report@` your `KOTOHIKO_DOMAIN`. Needs `KOTOHIKO_DOMAIN` and Email Routing on that domain |
 
 Secrets the Worker reads at runtime are not in GitHub. Upload them with `npm run deploy -- --secrets-file .dev.vars`, or set one with `npx wrangler secret put <NAME> --name kotohiko`.
 
