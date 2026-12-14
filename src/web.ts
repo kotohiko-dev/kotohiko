@@ -150,8 +150,8 @@ async function dashboard(c: Context<Env2>, error?: string) {
           ${pill("live", "Live")}
         </div>
         <p class="lead">
-          New posts by @${account.x_username} on X appear on Bluesky as
-          @${account.bsky_handle} within 15 minutes.
+          Kotohiko checks X every 15 minutes and forwards new posts by
+          @${account.x_username} to Bluesky as @${account.bsky_handle}.
         </p>
         <div class="panel">
           ${route(account)}

@@ -766,7 +766,7 @@ const social = (title: string, origin: string) =>
     <meta property="og:title" content="${title}" />
     <meta
       property="og:description"
-      content="Your new X posts, forwarded to Bluesky within 15 minutes. Free and open source."
+      content="Kotohiko checks X every 15 minutes and forwards your new posts to Bluesky. Free and open source."
     />
     <meta property="og:url" content="${origin}/" />
     <meta property="og:image" content="${origin}/og.jpg" />
@@ -781,7 +781,7 @@ const social = (title: string, origin: string) =>
           name: "Kotohiko",
           url: `${origin}/`,
           description:
-            "Forwards your new X posts to Bluesky within 15 minutes, with threads, images, videos, and link cards.",
+            "Checks X every 15 minutes and forwards your new posts to Bluesky, with threads, images, videos, and link cards.",
           applicationCategory: "SocialNetworkingApplication",
           operatingSystem: "Web",
           isAccessibleForFree: true,
