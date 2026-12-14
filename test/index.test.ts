@@ -14,6 +14,7 @@ beforeEach(async () => {
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts"),
     env.DB.prepare("DELETE FROM users"),
+    env.DB.prepare("DELETE FROM interest"),
   ]);
 });
 
@@ -35,6 +36,9 @@ test("status reports users by status and forwarded posts", async () => {
     env.DB.prepare(
       "INSERT INTO posts (x_id, bsky_uri, bsky_cid, user_id) VALUES ('20', 'at://p/20', 'c', 1)",
     ),
+    env.DB.prepare(
+      "INSERT INTO interest (email, route) VALUES ('a@example.com', 'x-threads')",
+    ),
   ]);
   const res = await app.request(
     "/api/status",
@@ -47,11 +51,13 @@ test("status reports users by status and forwarded posts", async () => {
     sources: Record<string, number>;
     forwarded: number;
     latest: { x_id: string }[];
+    interest: Record<string, number>;
   }>();
   expect(body.users).toEqual({ active: 1, waitlist: 1 });
   expect(body.sources).toEqual({ devhunt: 1, "(none)": 1 });
   expect(body.forwarded).toBe(1);
   expect(body.latest.map((p) => p.x_id)).toEqual(["20"]);
+  expect(body.interest).toEqual({ "x-threads": 1 });
 });
 
 test("the manual run endpoint is gone", async () => {
