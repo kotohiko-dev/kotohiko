@@ -156,7 +156,8 @@ export const STYLE = html`<style>
     color: #d0d6e0;
   }
   input[type="text"],
-  input[type="password"] {
+  input[type="password"],
+  input[type="email"] {
     width: 100%;
     height: 40px;
     padding: 0 12px;
@@ -439,6 +440,14 @@ export const STYLE = html`<style>
   .confirm input {
     margin: 3px 0 0;
     accent-color: var(--danger);
+  }
+  .notify .fields {
+    margin-top: 0;
+  }
+  .notify .confirm {
+    margin: 0;
+    font-size: 14px;
+    color: #d0d6e0;
   }
   .notify .confirm input {
     accent-color: var(--accent);
