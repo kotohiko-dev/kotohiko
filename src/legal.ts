@@ -2,7 +2,7 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
-export const PRIVACY_UPDATED = "December 13, 2026";
+export const PRIVACY_UPDATED = "December 15, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 
@@ -135,6 +135,10 @@ export const privacy = html`<article class="prose">
       such as news.ycombinator.com, or a short tag in the link. We use it only
       to count which places bring new users.
     </li>
+    <li>
+      If you ask to hear about new routes on the home page, your email address
+      and the routes you picked. You do not need an account for this.
+    </li>
   </ul>
   <p>
     We do not keep the text, images, or videos of your posts. On their way from
@@ -154,7 +158,9 @@ export const privacy = html`<article class="prose">
     We use this data only to provide the forwarding you sign up for, which is
     our legal basis for processing it, and to keep the service secure. We
     also count where new users come from and how many people visit, to see
-    which places to tell about Kotohiko. We do not use any of it for
+    which places to tell about Kotohiko. We use an email address you leave for
+    new routes only to tell you once when a route you picked opens, with your
+    consent as the legal basis. We do not use any of it for
     advertising or profiling.
   </p>
 
@@ -169,7 +175,8 @@ export const privacy = html`<article class="prose">
   <ul>
     <li>
       <b>Cloudflare, Inc.</b> (United States) runs the service and stores the
-      data above (Cloudflare Workers and D1), holds new posts briefly in a
+      data above (Cloudflare Workers and D1), sends the email about new
+      routes, holds new posts briefly in a
       queue (Cloudflare Queues), and keeps request logs. Its Web Analytics
       counts visits to our pages without cookies: your browser sends the page
       address, the site that linked to it, and browser and timing details, and
@@ -216,6 +223,10 @@ export const privacy = html`<article class="prose">
     the beta ends, we delete all stored data right away. After that, database
     backups expire within 30 days, request logs within 7 days, and queued
     messages within 4 days.
+  </p>
+  <p>
+    We delete an email address left for new routes once we have told you about
+    every route you picked, or right away when you ask us to.
   </p>
 
   <h2>Your rights</h2>
