@@ -195,8 +195,8 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
         <h2 class="section-title" id="next-heading">Coming next</h2>
         <div class="columns">
           <p>
-            Kotohiko is adding more routes. They stay free and open source, and
-            you can still run your own copy. Leave your email to hear once when
+            Kotohiko is adding more routes. They will be open source too, so you
+            can run your own copy. Leave your email to hear once when
             a route you pick opens.
           </p>
           <form method="post" action="/notify" class="notify" id="notify">
