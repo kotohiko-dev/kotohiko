@@ -116,7 +116,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    You can also open your Worker's URL (`https://kotohiko.<your-subdomain>.workers.dev`), sign in with Bluesky, and verify your X account there.
 
-That's it. Posts you make from now on appear on Bluesky within 15 minutes.
+That's it. Kotohiko checks X every 15 minutes and forwards the posts you make from now on to Bluesky.
 
 Anyone who can open your Worker's URL can sign up. To keep it to yourself, put the whole Worker behind Cloudflare Access (see [Status page](#status-page)). `BETA_LIMIT` in `cloudflare.config.ts` only caps how many accounts forward at once; it does not decide who can sign up.
 
