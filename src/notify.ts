@@ -3,7 +3,7 @@ import { ROUTES } from "./landing.ts";
 export type NotifyEnv = Env &
   Partial<{ RESEND_API_KEY: string; NOTIFY_FROM: string }>;
 
-const LIVE = "sent_at > datetime('now', '-7 days')";
+const LIVE = "created_at > datetime('now', '-7 days')";
 
 export async function signUp(
   env: NotifyEnv,
@@ -14,6 +14,11 @@ export async function signUp(
   const db = env.DB;
   const token = crypto.randomUUID();
   const results = await db.batch<{ route: string }>([
+    db
+      .prepare(
+        `DELETE FROM interest WHERE email = ?1 AND confirmed_at IS NULL AND NOT (${LIVE})`,
+      )
+      .bind(email),
     ...routes.map((route) =>
       db
         .prepare(
@@ -106,6 +111,6 @@ export async function confirm(env: Env, token: string): Promise<boolean> {
 
 export async function dropUnconfirmed(env: Env) {
   await env.DB.prepare(
-    "DELETE FROM interest WHERE confirmed_at IS NULL AND created_at < datetime('now', '-7 days')",
+    `DELETE FROM interest WHERE confirmed_at IS NULL AND NOT (${LIVE})`,
   ).run();
 }
