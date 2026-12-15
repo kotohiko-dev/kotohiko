@@ -108,6 +108,8 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    The "Coming next" form on the home page sends a confirmation email through [Resend](https://resend.com). It stays off unless you set it up: verify a sending domain in Resend, add `RESEND_API_KEY` to `.dev.vars`, and set `KOTOHIKO_NOTIFY_FROM` to an address on that domain when you deploy, for example `KOTOHIKO_NOTIFY_FROM=notify@mail.example.com npm run deploy -- --secrets-file .dev.vars`. Without it, the form answers that it could not send the email.
 
+   To keep bots off that form, create a [Turnstile](https://developers.cloudflare.com/turnstile/) widget for your domain, add its secret key as `TURNSTILE_SECRET` in `.dev.vars`, and set `KOTOHIKO_TURNSTILE_SITE_KEY` to its site key when you deploy. Without it, the form has no bot check.
+
 7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
 
    ```sh
