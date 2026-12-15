@@ -1,98 +1,103 @@
+import { ROUTES } from "./landing.ts";
+
 export type NotifyEnv = Env &
   Partial<{ RESEND_API_KEY: string; NOTIFY_FROM: string }>;
 
-export type Signup = "sent" | "waiting" | "confirmed" | "failed";
+const LIVE = "sent_at > datetime('now', '-7 days')";
 
 export async function signUp(
   env: NotifyEnv,
   email: string,
   routes: string[],
   origin: string,
-): Promise<Signup> {
+): Promise<boolean> {
   const db = env.DB;
-  await db.batch(
-    routes.map((route) =>
+  const token = crypto.randomUUID();
+  const results = await db.batch<{ route: string }>([
+    ...routes.map((route) =>
       db
         .prepare(
           "INSERT OR IGNORE INTO interest (email, route) VALUES (?1, ?2)",
         )
         .bind(email, route),
     ),
-  );
-  const pending = await db
-    .prepare(
-      "SELECT max(sent_at > datetime('now', '-1 day')) AS recent, count(*) AS n FROM interest WHERE email = ?1 AND confirmed_at IS NULL",
-    )
-    .bind(email)
-    .first<{ recent: number | null; n: number }>();
-  if (!pending?.n) return "confirmed";
-  if (pending.recent) {
-    await db
+    db
       .prepare(
-        "UPDATE interest SET token = (SELECT token FROM interest WHERE email = ?1 AND confirmed_at IS NULL AND token IS NOT NULL ORDER BY sent_at DESC LIMIT 1), sent_at = CURRENT_TIMESTAMP WHERE email = ?1 AND confirmed_at IS NULL AND token IS NULL",
+        "UPDATE interest SET token = ?1 WHERE email = ?2 AND confirmed_at IS NULL AND NOT EXISTS (SELECT 1 FROM interest WHERE email = ?2 AND sent_at > datetime('now', '-1 day'))",
       )
-      .bind(email)
-      .run();
-    return "waiting";
-  }
-  const token = crypto.randomUUID();
+      .bind(token, email),
+    db
+      .prepare(
+        "UPDATE interest SET sent_at = CURRENT_TIMESTAMP WHERE token = ?1 RETURNING route",
+      )
+      .bind(token),
+  ]);
+  const claimed = results.at(-1)?.results.map((row) => row.route) ?? [];
+  if (claimed.length === 0) return true;
+  const link = `${origin}/notify/confirm?token=${token}`;
+  if (await sendConfirmation(env, email, claimed, link, token)) return true;
   await db
     .prepare(
-      "UPDATE interest SET token = ?1, sent_at = CURRENT_TIMESTAMP WHERE email = ?2 AND confirmed_at IS NULL",
+      "UPDATE interest SET token = NULL, sent_at = NULL WHERE token = ?1",
     )
-    .bind(token, email)
-    .run();
-  if (
-    await sendConfirmation(
-      env,
-      email,
-      `${origin}/notify/confirm?token=${token}`,
-      token,
-    )
-  ) {
-    return "sent";
-  }
-  await db
-    .prepare("UPDATE interest SET sent_at = NULL WHERE token = ?1")
     .bind(token)
     .run();
-  return "failed";
+  return false;
 }
+
+const labels = (routes: string[]) =>
+  routes.map((route) => `- ${ROUTES[route] ?? route}`);
 
 async function sendConfirmation(
   env: NotifyEnv,
   to: string,
+  routes: string[],
   link: string,
   token: string,
 ): Promise<boolean> {
   if (!env.RESEND_API_KEY || !env.NOTIFY_FROM) return false;
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      "Content-Type": "application/json",
-      "Idempotency-Key": `confirm-${token}`,
-    },
-    body: JSON.stringify({
-      from: `Kotohiko <${env.NOTIFY_FROM}>`,
-      to,
-      subject: "Confirm your email for Kotohiko",
-      text: [
-        "Someone, hopefully you, asked Kotohiko to email this address once when a new route opens.",
-        "",
-        `To confirm, open this link within 7 days: ${link}`,
-        "",
-        "If it wasn't you, ignore this email. We delete unconfirmed addresses after 7 days.",
-      ].join("\n"),
-    }),
-  });
-  if (!res.ok) console.error("resend", res.status, await res.text());
-  return res.ok;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `confirm-${token}`,
+      },
+      body: JSON.stringify({
+        from: `Kotohiko <${env.NOTIFY_FROM}>`,
+        to,
+        subject: "Confirm your email for Kotohiko",
+        text: [
+          "Someone, hopefully you, asked Kotohiko to email this address once when one of these routes opens:",
+          ...labels(routes),
+          "",
+          `To confirm, open this link within 7 days: ${link}`,
+          "",
+          "If it wasn't you, ignore this email. We delete unconfirmed addresses after 7 days.",
+        ].join("\n"),
+      }),
+    });
+    if (!res.ok) console.error("resend", res.status, await res.text());
+    return res.ok;
+  } catch (error) {
+    console.error("resend", error);
+    return false;
+  }
+}
+
+export async function pendingRoutes(env: Env, token: string) {
+  const { results } = await env.DB.prepare(
+    `SELECT route FROM interest WHERE token = ?1 AND confirmed_at IS NULL AND ${LIVE} ORDER BY route`,
+  )
+    .bind(token)
+    .all<{ route: string }>();
+  return results.map((row) => ROUTES[row.route] ?? row.route);
 }
 
 export async function confirm(env: Env, token: string): Promise<boolean> {
   const { meta } = await env.DB.prepare(
-    "UPDATE interest SET confirmed_at = CURRENT_TIMESTAMP, token = NULL WHERE token = ?1 AND confirmed_at IS NULL AND sent_at > datetime('now', '-7 days')",
+    `UPDATE interest SET confirmed_at = CURRENT_TIMESTAMP, token = NULL WHERE token = ?1 AND confirmed_at IS NULL AND ${LIVE}`,
   )
     .bind(token)
     .run();
