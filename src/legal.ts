@@ -137,9 +137,9 @@ export const privacy = html`<article class="prose">
     </li>
     <li>
       If you ask to hear about new routes on the home page, your email address,
-      the routes you picked, and whether you confirmed the address. Until you
-      confirm, we also keep a random code for the confirmation link and when we
-      sent it. You do not need an account for this.
+      the routes you picked, when we last sent you a confirmation email, and
+      whether you confirmed. Until you confirm, we also keep a random code for
+      the confirmation link. You do not need an account for this.
     </li>
   </ul>
   <p>
