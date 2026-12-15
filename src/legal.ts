@@ -181,7 +181,10 @@ export const privacy = html`<article class="prose">
       queue (Cloudflare Queues), and keeps request logs. Its Web Analytics
       counts visits to our pages without cookies: your browser sends the page
       address, the site that linked to it, and browser and timing details, and
-      Cloudflare reports them to us only as totals.
+      Cloudflare reports them to us only as totals. On the form for new
+      routes, Cloudflare Turnstile checks that you are not a bot: it runs small
+      checks in your browser and sends Cloudflare signals about the browser,
+      not what you type in the form.
     </li>
     <li>
       <b>SocialData</b> (United Kingdom; its privacy policy names Appstream
