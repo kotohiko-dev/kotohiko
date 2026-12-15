@@ -2,7 +2,7 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
-export const PRIVACY_UPDATED = "December 15, 2026";
+export const PRIVACY_UPDATED = "December 16, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 
@@ -136,8 +136,10 @@ export const privacy = html`<article class="prose">
       to count which places bring new users.
     </li>
     <li>
-      If you ask to hear about new routes on the home page, your email address
-      and the routes you picked. You do not need an account for this.
+      If you ask to hear about new routes on the home page, your email address,
+      the routes you picked, and whether you confirmed the address. Until you
+      confirm, we also keep a random code for the confirmation link and when we
+      sent it. You do not need an account for this.
     </li>
   </ul>
   <p>
@@ -175,8 +177,7 @@ export const privacy = html`<article class="prose">
   <ul>
     <li>
       <b>Cloudflare, Inc.</b> (United States) runs the service and stores the
-      data above (Cloudflare Workers and D1), sends the email about new
-      routes, holds new posts briefly in a
+      data above (Cloudflare Workers and D1), holds new posts briefly in a
       queue (Cloudflare Queues), and keeps request logs. Its Web Analytics
       counts visits to our pages without cookies: your browser sends the page
       address, the site that linked to it, and browser and timing details, and
@@ -186,6 +187,12 @@ export const privacy = html`<article class="prose">
       <b>SocialData</b> (United Kingdom; its privacy policy names Appstream
       Ltd and UK law) reads your public posts on X for us. It receives your X
       username and user ID.
+    </li>
+    <li>
+      <b>Resend</b> (Plus Five Five, Inc., which processes data in the United
+      States) sends the email that asks you to confirm your address and the
+      email about new routes. It receives your email address and the text of
+      those emails.
     </li>
     <li>
       <b>Bluesky Social, PBC</b> (United States) receives the posts we forward,
@@ -209,7 +216,7 @@ export const privacy = html`<article class="prose">
   <h2>How we protect it</h2>
   <p>
     Your browser connects to Kotohiko over HTTPS, and Kotohiko sends your data
-    to SocialData and Bluesky over HTTPS. App passwords are encrypted, and only the
+    to SocialData, Bluesky, and Resend over HTTPS. App passwords are encrypted, and only the
     maintainer has access to the stored data. If a data breach puts your data at
     risk, we tell you and the authorities as the law requires.
   </p>
@@ -225,8 +232,9 @@ export const privacy = html`<article class="prose">
     messages within 4 days.
   </p>
   <p>
-    We delete an email address left for new routes once we have told you about
-    every route you picked, or right away when you ask us to.
+    We delete an email address left for new routes if you do not confirm it
+    within 7 days, once we have told you about every route you picked, or right
+    away when you ask us to.
   </p>
 
   <h2>Your rights</h2>

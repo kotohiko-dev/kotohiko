@@ -22,7 +22,8 @@ export const notifyForm = html`<form method="post" action="/notify" class="notif
     /></label>
     <button class="secondary block" type="submit">Notify me</button>
     <p class="help">
-      We use your email only for this, then delete it. See the
+      We email you a link to confirm. We use your email only for this, then
+      delete it. See the
       <a href="/privacy">Privacy Policy</a>.
     </p>
   </div>

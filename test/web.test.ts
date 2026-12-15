@@ -418,7 +418,7 @@ test("robots.txt and the sitemap point agents at the public pages", async () => 
     "<loc>http://localhost/terms</loc><lastmod>2026-12-07</lastmod>",
   );
   expect(xml).toContain(
-    "<loc>http://localhost/privacy</loc><lastmod>2026-12-15</lastmod>",
+    "<loc>http://localhost/privacy</loc><lastmod>2026-12-16</lastmod>",
   );
 });
 
