@@ -233,7 +233,7 @@ export const privacy = html`<article class="prose">
   </p>
   <p>
     We delete an email address left for new routes if you do not confirm it
-    within 7 days, once we have told you about every route you picked, or right
+    within 7 days of leaving it, even if you ask for the email again, once we have told you about every route you picked, or right
     away when you ask us to.
   </p>
 
