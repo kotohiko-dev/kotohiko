@@ -4,6 +4,7 @@ import { ARROW, alert, page, REPO } from "./layout.ts";
 export const ROUTES: Record<string, string> = {
   "instagram-tiktok": "Instagram Reels to TikTok",
   "x-threads": "X to Threads",
+  "x-mastodon": "X to Mastodon",
 };
 
 const signInForm = (error?: string, source?: string) => html`<form
