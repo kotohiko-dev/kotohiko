@@ -14,28 +14,35 @@ export async function passesTurnstile(
   ip: string | undefined,
   hostname: string,
 ): Promise<boolean> {
-  if (!env.TURNSTILE_SECRET) return true;
-  if (!token || token.length > 2048) return false;
-  const res = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      body: new URLSearchParams({
-        secret: env.TURNSTILE_SECRET,
-        response: token,
-        ...(ip ? { remoteip: ip } : {}),
-      }),
-    },
-  );
-  if (!res.ok) return false;
-  const result = await res.json<{
-    success: boolean;
-    action?: string;
-    hostname?: string;
-  }>();
-  return (
-    result.success && result.action === "notify" && result.hostname === hostname
-  );
+  if (!env.TURNSTILE_SITE_KEY) return true;
+  if (!env.TURNSTILE_SECRET || !token || token.length > 2048) return false;
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: new URLSearchParams({
+          secret: env.TURNSTILE_SECRET,
+          response: token,
+          ...(ip ? { remoteip: ip } : {}),
+        }),
+      },
+    );
+    if (!res.ok) return false;
+    const result = await res.json<{
+      success: boolean;
+      action?: string;
+      hostname?: string;
+    }>();
+    return (
+      result.success &&
+      result.action === "notify" &&
+      result.hostname === hostname
+    );
+  } catch (error) {
+    console.error("turnstile", error);
+    return false;
+  }
 }
 
 const LIVE = "created_at > datetime('now', '-7 days')";

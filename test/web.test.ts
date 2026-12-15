@@ -41,6 +41,9 @@ beforeEach(async () => {
     }
     if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
       const form = new URLSearchParams(String(init?.body));
+      if (form.get("response") === "network-down") {
+        throw new TypeError("network down");
+      }
       return Response.json({
         success: form.get("secret") === "turnstile-secret",
         action: "notify",
@@ -563,7 +566,27 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
   expect(mails).toHaveLength(0);
   expect((await send({ "cf-turnstile-response": "token" })).status).toBe(200);
   expect(mails).toHaveLength(1);
+  expect((await send({ "cf-turnstile-response": "network-down" })).status).toBe(
+    400,
+  );
   expect(await (await get("/")).text()).not.toContain("cf-turnstile");
+  const secretOnly = { ...env, TURNSTILE_SECRET: "turnstile-secret" };
+  expect(
+    (
+      await app.request(
+        "/notify",
+        {
+          method: "POST",
+          headers: { Origin: ORIGIN },
+          body: new URLSearchParams({
+            email: "other@example.com",
+            route: "x-threads",
+          }),
+        },
+        secretOnly,
+      )
+    ).status,
+  ).toBe(200);
 });
 
 const linkIn = (text: string) =>
