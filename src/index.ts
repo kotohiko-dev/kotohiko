@@ -67,7 +67,9 @@ export default {
   fetch: app.fetch,
   async scheduled(controller, env) {
     if (controller.cron === REPORT_CRON) {
-      await dropUnconfirmed(env);
+      await dropUnconfirmed(env).catch((error) =>
+        console.error("dropping unconfirmed signups", error),
+      );
       await sendReport(env, controller.scheduledTime);
       return;
     }
