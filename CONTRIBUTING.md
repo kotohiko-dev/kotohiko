@@ -89,6 +89,7 @@ GitHub Actions variables:
 | `D1_DATABASE_ID`     | Deploy  | The ID of the D1 database `kotohiko` (`cf d1 list`)                                                                                                                                              |
 | `KOTOHIKO_DOMAIN`    | Deploy  | Optional. A custom domain in your Cloudflare account to attach the Worker to, such as `kotohiko.com`                                                                                             |
 | `KOTOHIKO_REPORT_TO` | Deploy  | Optional. An Email Routing destination address that gets a daily usage report at 12:00 UTC, sent from `report@` your `KOTOHIKO_DOMAIN`. Needs `KOTOHIKO_DOMAIN` and Email Routing on that domain |
+| `KOTOHIKO_NOTIFY_FROM` | Deploy | Optional. The address that sends the confirmation email for the "Coming next" form, such as `notify@mail.kotohiko.com`. Its domain must be verified in Resend. Needs the `RESEND_API_KEY` secret |
 
 Secrets the Worker reads at runtime are not in GitHub. Upload them with `npm run deploy -- --secrets-file .dev.vars`, or set one with `npx wrangler secret put <NAME> --name kotohiko`.
 
@@ -97,6 +98,7 @@ Secrets the Worker reads at runtime are not in GitHub. Upload them with `npm run
 | `SOCIALDATA_API_KEY` | Your [SocialData](https://socialdata.tools/) API key                                                   |
 | `ENCRYPTION_KEY`     | A random 32-byte key in base64 (`openssl rand -base64 32`). Encrypts users' app passwords.             |
 | `SESSION_SECRET`     | A random value (`openssl rand -base64 32`). Signs the sign-in cookie and derives X verification codes. |
+| `RESEND_API_KEY` | Optional. A [Resend](https://resend.com/) API key with sending access to the domain of `KOTOHIKO_NOTIFY_FROM`. |
 
 Users and their Bluesky app passwords are stored in D1 (`users`), not in secrets.
 Changing `ENCRYPTION_KEY` makes every stored app password unreadable. Changing `SESSION_SECRET` signs everyone out and changes pending X verification codes.
