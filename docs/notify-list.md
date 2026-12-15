@@ -13,20 +13,27 @@ never runs anything inside it:
 
 ```sh
 read -r EMAIL
+EMAIL=$(node -p 'process.argv[1].trim().toLowerCase()' -- "$EMAIL")
 npx cf d1 query <database-id> --sql \
-  "DELETE FROM interest WHERE email = lower(?1)" --params "$EMAIL"
+  "DELETE FROM interest WHERE email = ?1" --params="$EMAIL"
 npx cf d1 query <database-id> --sql \
-  "SELECT count(*) AS n FROM interest WHERE email = lower(?1)" --params "$EMAIL"
+  "SELECT count(*) AS n FROM interest WHERE email = ?1" --params="$EMAIL"
 ```
+
+The `node` line lowercases the address the same way the form does, including
+letters outside ASCII, which SQLite's `lower()` leaves alone. Keep `=` in
+`--params=`, so an address that starts with `-` is not read as an option.
 
 Reply to the person once `n` is 0.
 
 ## When a route opens
 
-1. Remove the route from `ROUTES` in `src/landing.ts` and deploy, so the form
-   stops taking new signups for it.
-2. Select the addresses that picked the route.
-3. For each address, send one email about the route, and right after it is
-   sent, delete that address's row for the route. If sending stops halfway,
-   the rows left are the people not yet told. Select again before you resume,
-   and never reuse an old list, so removals made in between are respected.
+Sending is not built yet. It will be code, not manual steps, and it must:
+
+- Stop taking signups for the route before it starts, by removing it from
+  `ROUTES` in `src/landing.ts` and deploying.
+- Check that each address's row still exists right before sending to it, so a
+  removal made after the list was read is respected.
+- Send each email with an idempotency key made from the address and the route,
+  so a retry after a crash does not send a second email.
+- Delete the row as soon as its email is accepted.
