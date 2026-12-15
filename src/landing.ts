@@ -198,7 +198,8 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
           <p>
             Kotohiko is adding more routes. They will be open source too, so you
             can run your own copy. Leave your email to hear once when
-            a route you pick opens.
+            a route you pick opens. Want another pair of networks?
+            <a href="${REPO}/issues/30">Tell us on GitHub</a>.
           </p>
           <form method="post" action="/notify" class="notify" id="notify">
             <div class="fields">
