@@ -50,6 +50,7 @@ beforeEach(async () => {
     }
     if (url === "https://api.resend.com/emails") {
       const { to, text } = JSON.parse(String(init?.body));
+      if (resendStatus === 0) throw new TypeError("network down");
       if (resendStatus !== 200)
         return new Response("no", { status: resendStatus });
       mails.push({
@@ -565,56 +566,75 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
   expect(await (await get("/")).text()).not.toContain("cf-turnstile");
 });
 
-test("a route added before confirming shares the pending link", async () => {
+const linkIn = (text: string) =>
+  new URL(text.match(/http\S+/)?.[0] ?? "http://x").searchParams.get("token") ??
+  "";
+
+test("a confirmation link covers only the routes it names", async () => {
   await post("/notify", { email: "me@example.com", route: "x-threads" });
   await post("/notify", { email: "me@example.com", route: "x-mastodon" });
   expect(mails).toHaveLength(1);
-  const token = new URL(
-    mails[0].text.match(/http\S+/)?.[0] ?? "",
-  ).searchParams.get("token");
-  expect(await (await get(`/notify/confirm?token=${token}`)).text()).toContain(
-    'action="/notify/confirm"',
+  expect(mails[0].text).toContain("X to Threads");
+  expect(mails[0].text).not.toContain("X to Mastodon");
+  const token = linkIn(mails[0].text);
+  const page = await (await get(`/notify/confirm?token=${token}`)).text();
+  expect(page).toContain("X to Threads");
+  expect(page).not.toContain("X to Mastodon");
+  expect(await (await post("/notify/confirm", { token })).text()).toContain(
+    "You are on the list",
   );
-  const done = await post("/notify/confirm", { token: token ?? "" });
-  expect(await done.text()).toContain("You are on the list");
-  expect(
-    await env.DB.prepare(
-      "SELECT count(*) AS n FROM interest WHERE confirmed_at IS NOT NULL",
-    ).first("n"),
-  ).toBe(2);
-  expect((await post("/notify/confirm", { token: token ?? "" })).status).toBe(
-    400,
-  );
-  expect(
-    await (
-      await post("/notify", { email: "me@example.com", route: "x-threads" })
-    ).text(),
-  ).toContain("You are on the list");
+  const { results } = await env.DB.prepare(
+    "SELECT route, confirmed_at IS NOT NULL AS done FROM interest ORDER BY route",
+  ).all();
+  expect(results).toEqual([
+    { route: "x-mastodon", done: 0 },
+    { route: "x-threads", done: 1 },
+  ]);
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  expect((await get(`/notify/confirm?token=${token}`)).status).toBe(400);
+});
+
+test("one confirmation email a day per address, confirmed or not", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  await post("/notify/confirm", { token: linkIn(mails[0].text) });
+  const again = await post("/notify", {
+    email: "me@example.com",
+    route: "x-mastodon",
+  });
+  expect(await again.text()).toContain("Check your email");
   expect(mails).toHaveLength(1);
+  await env.DB.prepare(
+    "UPDATE interest SET sent_at = datetime('now', '-2 days') WHERE sent_at IS NOT NULL",
+  ).run();
+  await post("/notify", { email: "me@example.com", route: "x-mastodon" });
+  expect(mails).toHaveLength(2);
+  expect(mails[1].text).toContain("X to Mastodon");
+  expect(mails[1].text).not.toContain("X to Threads");
 });
 
 test("an old confirmation link no longer works", async () => {
   await post("/notify", { email: "me@example.com", route: "x-threads" });
-  const { token } = (await env.DB.prepare("SELECT token FROM interest").first<{
-    token: string;
-  }>()) ?? { token: "" };
+  const token = linkIn(mails[0].text);
   await env.DB.prepare(
     "UPDATE interest SET sent_at = datetime('now', '-8 days')",
   ).run();
+  expect((await get(`/notify/confirm?token=${token}`)).status).toBe(400);
   expect((await post("/notify/confirm", { token })).status).toBe(400);
   expect((await post("/notify/confirm", { token: "" })).status).toBe(400);
 });
 
 test("notify says so when the confirmation cannot be sent", async () => {
-  resendStatus = 500;
-  const res = await post("/notify", {
-    email: "me@example.com",
-    route: "x-threads",
-  });
-  expect(res.status).toBe(503);
-  expect(
-    await env.DB.prepare("SELECT sent_at FROM interest").first("sent_at"),
-  ).toBeNull();
+  for (const status of [500, 0]) {
+    resendStatus = status;
+    const res = await post("/notify", {
+      email: "me@example.com",
+      route: "x-threads",
+    });
+    expect(res.status).toBe(503);
+    expect(
+      await env.DB.prepare("SELECT sent_at FROM interest").first("sent_at"),
+    ).toBeNull();
+  }
   resendStatus = 200;
   await post("/notify", { email: "me@example.com", route: "x-threads" });
   expect(mails).toHaveLength(1);

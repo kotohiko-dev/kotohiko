@@ -27,7 +27,13 @@ import {
   robots,
   sitemap,
 } from "./markdown.ts";
-import { confirm, type NotifyEnv, passesTurnstile, signUp } from "./notify.ts";
+import {
+  confirm,
+  type NotifyEnv,
+  passesTurnstile,
+  pendingRoutes,
+  signUp,
+} from "./notify.ts";
 import { og, proof } from "./proof.ts";
 
 type Env2 = { Bindings: NotifyEnv; Variables: { account: Account } };
@@ -356,15 +362,7 @@ web.post("/notify", sameOrigin, async (c) => {
       400,
     );
   }
-  const result = await signUp(c.env, email, routes, new URL(c.req.url).origin);
-  if (result === "confirmed") {
-    return notice(
-      c,
-      "You are on the list",
-      "We will email you once when a route you picked opens.",
-    );
-  }
-  if (result === "failed") {
+  if (!(await signUp(c.env, email, routes, url.origin))) {
     return notice(
       c,
       "We could not send the email",
@@ -375,30 +373,37 @@ web.post("/notify", sameOrigin, async (c) => {
   return notice(
     c,
     "Check your email",
-    "We sent you a link to confirm your address. Open it within 7 days to join the list.",
+    "If this address still needs confirming for the routes you picked, we emailed you a link. It works for 7 days. We send at most one email a day, so to add routes after that, try again tomorrow.",
   );
 });
 
-web.get("/notify/confirm", (c) =>
-  c.html(
+const EXPIRED = [
+  "This link has expired",
+  "It may be older than 7 days or already used. Leave your email on the form again.",
+] as const;
+
+web.get("/notify/confirm", async (c) => {
+  const token = c.req.query("token") ?? "";
+  const routes = token ? await pendingRoutes(c.env, token) : [];
+  if (routes.length === 0) return notice(c, ...EXPIRED, 400);
+  return c.html(
     page(
       "Kotohiko",
       legalSide,
       html`<h1>Confirm your email</h1>
         <p class="lead">
-          Confirm to hear from Kotohiko once when a route you picked opens.
+          Confirm to hear from Kotohiko once when one of these routes opens:
         </p>
+        <ul>
+          ${routes.map((label) => html`<li>${label}</li>`)}
+        </ul>
         <form method="post" action="/notify/confirm" class="actions">
-          <input
-            type="hidden"
-            name="token"
-            value="${c.req.query("token") ?? ""}"
-          />
+          <input type="hidden" name="token" value="${token}" />
           <button class="primary" type="submit">Confirm</button>
         </form>`,
     ),
-  ),
-);
+  );
+});
 
 web.post("/notify/confirm", sameOrigin, async (c) => {
   const form = await c.req.formData().catch(() => new FormData());
@@ -408,12 +413,7 @@ web.post("/notify/confirm", sameOrigin, async (c) => {
         "You are on the list",
         "We will email you once when a route you picked opens.",
       )
-    : notice(
-        c,
-        "This link has expired",
-        "It may be older than 7 days or already used. Leave your email on the form again.",
-        400,
-      );
+    : notice(c, ...EXPIRED, 400);
 });
 
 const notice = (
