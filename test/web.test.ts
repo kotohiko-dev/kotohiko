@@ -343,7 +343,12 @@ test("signing up keeps where the user came from, once", async () => {
       env,
     )
   ).text();
-  expect(page).toContain('name="source" value="news.ycombinator.com"');
+  expect(page).not.toContain('name="password"');
+  expect(page).toContain('href="/signin?ref=news.ycombinator.com"');
+  const signin = await (await get("/signin?ref=news.ycombinator.com")).text();
+  expect(signin).toContain('name="password"');
+  expect(signin).toContain('name="source" value="news.ycombinator.com"');
+  expect(signin).not.toContain("devhunt.org/badge");
 
   const login = (source: string) =>
     post("/login", {
@@ -540,8 +545,10 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
     TURNSTILE_SECRET: "turnstile-secret",
   };
   const home = await (await app.request("/", {}, guarded)).text();
-  expect(home).toContain('name="password"');
   expect(home).not.toContain("cf-turnstile");
+  const signin = await (await app.request("/signin", {}, guarded)).text();
+  expect(signin).toContain('name="password"');
+  expect(signin).not.toContain("cf-turnstile");
   expect(home).toContain('href="/notify"');
   expect(await (await app.request("/notify", {}, guarded)).text()).toContain(
     'data-sitekey="site-key"',

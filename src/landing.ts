@@ -45,7 +45,7 @@ export const notifyForm = (
   </div>
 </form>`;
 
-const signInForm = (error?: string, source?: string) => html`<form
+export const signInForm = (error?: string, source?: string) => html`<form
   method="post"
   action="/login"
   class="hero-form"
@@ -153,11 +153,14 @@ const proofPair = html`<figure class="proof">
   </figure>
 </figure>`;
 
-export const landingPage = (origin: string, error?: string, source?: string) =>
+export const signInPath = (source?: string) =>
+  source ? `/signin?ref=${encodeURIComponent(source)}` : "/signin";
+
+export const landingPage = (origin: string, source?: string) =>
   page(
     "Kotohiko · Forward your X posts to Bluesky",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
-      ><a href="#signin">Sign in</a>`,
+      ><a href="${signInPath(source)}">Sign in</a>`,
     html`<section class="hero">
         <div class="hero-head">
           <h1 class="display">Post on X.<br />It's on Bluesky too.</h1>
@@ -166,7 +169,18 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             Bluesky, with threads, images, videos, and link cards.
           </p>
         </div>
-        ${proofPair} ${signInForm(error, source)}
+        ${proofPair}
+        <div class="hero-form">
+          <div class="fields">
+            <a class="primary button-link" href="${signInPath(source)}"
+              >Sign in with Bluesky</a
+            >
+            <p class="help">
+              Free beta with a limited number of spots. When it is full, you
+              join a waitlist.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section class="band" aria-labelledby="carry-heading">
@@ -248,9 +262,11 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
       <section class="band closing">
         <h2 class="section-title">Start forwarding</h2>
         <p class="lead">One sign-in, then nothing to do.</p>
-        <a class="primary button-link" href="#signin">Sign in with Bluesky</a>
+        <a class="primary button-link" href="${signInPath(source)}"
+          >Sign in with Bluesky</a
+        >
       </section>`,
     "landing",
     origin,
-    !error,
+    true,
   );

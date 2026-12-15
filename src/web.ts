@@ -17,7 +17,7 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
-import { landingPage, notifyForm, ROUTES } from "./landing.ts";
+import { landingPage, notifyForm, ROUTES, signInForm } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import {
@@ -321,13 +321,30 @@ web.get("/", async (c) => {
   return c.html(
     landingPage(
       new URL(c.req.url).origin,
-      undefined,
       signupSource(c.req.url, c.req.header("Referer")),
     ),
   );
 });
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const signInPage = (error?: string, source?: string) =>
+  page(
+    "Sign in · Kotohiko",
+    legalSide,
+    html`<h1>Sign in with Bluesky</h1>
+      ${signInForm(error, source)}`,
+  );
+
+web.get("/signin", async (c) => {
+  const did = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
+  if (did && (await findAccount(c.env, did))) {
+    return c.redirect("/dashboard");
+  }
+  return c.html(
+    signInPage(undefined, signupSource(c.req.url, c.req.header("Referer"))),
+  );
+});
 
 web.get("/notify", (c) =>
   c.html(
@@ -458,8 +475,7 @@ web.post("/login", sameOrigin, async (c) => {
     did = await signIn(c.env, handle, password, source ?? null);
   } catch {
     return c.html(
-      landingPage(
-        new URL(c.req.url).origin,
+      signInPage(
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
       ),

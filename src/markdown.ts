@@ -52,7 +52,7 @@ Not forwarded:
 
 ## How it works
 
-1. Sign in with a Bluesky app password at ${origin}/.
+1. Sign in with a Bluesky app password at ${origin}/signin.
 2. Prove your X account with a code in your bio.
 3. Post on X as usual. Kotohiko checks every 15 minutes and forwards new public posts to Bluesky.
 
