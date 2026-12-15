@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { forwardUser } from "./forward.ts";
 import { notFoundMarkdown } from "./markdown.ts";
+import { dropUnconfirmed } from "./notify.ts";
 import { type Job, poll } from "./poll.ts";
 import { REPORT_CRON, sendReport } from "./report.ts";
 import { wantsMarkdown, web } from "./web.ts";
@@ -37,7 +38,9 @@ app.get("/api/status", async (c) => {
       )
       .all(),
     db
-      .prepare("SELECT route, count(*) AS n FROM interest GROUP BY route")
+      .prepare(
+        "SELECT route, count(*) AS n FROM interest WHERE confirmed_at IS NOT NULL GROUP BY route",
+      )
       .all<{ route: string; n: number }>(),
   ]);
   return c.json({
@@ -64,6 +67,7 @@ export default {
   fetch: app.fetch,
   async scheduled(controller, env) {
     if (controller.cron === REPORT_CRON) {
+      await dropUnconfirmed(env);
       await sendReport(env, controller.scheduledTime);
       return;
     }
