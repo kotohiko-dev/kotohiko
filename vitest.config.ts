@@ -11,6 +11,8 @@ export default defineConfig({
           SOCIALDATA_API_KEY: "socialdata-key",
           ENCRYPTION_KEY: "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
           SESSION_SECRET: "test-session-secret",
+          RESEND_API_KEY: "resend-key",
+          NOTIFY_FROM: "notify@example.com",
         },
       },
     })),

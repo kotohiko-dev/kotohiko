@@ -43,4 +43,5 @@ jobs:
         env:
           KOTOHIKO_DOMAIN: ${{ vars.KOTOHIKO_DOMAIN }}
           KOTOHIKO_REPORT_TO: ${{ vars.KOTOHIKO_REPORT_TO }}
+          KOTOHIKO_NOTIFY_FROM: ${{ vars.KOTOHIKO_NOTIFY_FROM }}
         run: npm run deploy
