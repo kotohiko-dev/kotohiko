@@ -4,6 +4,7 @@ import { REPORT_CRON } from "./src/report.ts";
 
 const reportTo = process.env.KOTOHIKO_REPORT_TO;
 const domain = process.env.KOTOHIKO_DOMAIN;
+const notifyFrom = process.env.KOTOHIKO_NOTIFY_FROM;
 
 export default defineConfig({
   worker: {
@@ -26,6 +27,12 @@ export default defineConfig({
             REPORT_EMAIL: bindings.sendEmail({ destinationAddress: reportTo }),
             REPORT_TO: bindings.json(reportTo),
             REPORT_FROM: bindings.json(`report@${domain}`),
+          }
+        : {}),
+      ...(notifyFrom
+        ? {
+            RESEND_API_KEY: bindings.secret(),
+            NOTIFY_FROM: bindings.json(notifyFrom),
           }
         : {}),
     },

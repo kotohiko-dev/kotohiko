@@ -106,6 +106,8 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    Later deploys keep the secrets, so `npm run deploy` is enough. When you update to a newer version, apply its D1 migrations first with `npx cf d1 migrations apply <DATABASE_ID>`, then run `npm run deploy`. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
 
+   The "Coming next" form on the home page sends a confirmation email through [Resend](https://resend.com). It stays off unless you set it up: verify a sending domain in Resend, add `RESEND_API_KEY` to `.dev.vars`, and set `KOTOHIKO_NOTIFY_FROM` to an address on that domain when you deploy, for example `KOTOHIKO_NOTIFY_FROM=notify@mail.example.com npm run deploy -- --secrets-file .dev.vars`. Without it, the form answers that it could not send the email.
+
 7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
 
    ```sh

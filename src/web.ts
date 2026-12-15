@@ -27,6 +27,7 @@ import {
   robots,
   sitemap,
 } from "./markdown.ts";
+import { confirm, pendingRoutes, signUp } from "./notify.ts";
 import { og, proof } from "./proof.ts";
 
 type Env2 = { Bindings: Env; Variables: { account: Account } };
@@ -330,33 +331,84 @@ web.post("/notify", sameOrigin, async (c) => {
   const routes = [...new Set(form.getAll("route").map(String))].filter(
     (value) => Object.hasOwn(ROUTES, value),
   );
-  const ok = email.length <= 254 && EMAIL.test(email) && routes.length > 0;
-  if (ok) {
-    await c.env.DB.batch(
-      routes.map((value) =>
-        c.env.DB.prepare(
-          "INSERT OR IGNORE INTO interest (email, route) VALUES (?1, ?2)",
-        ).bind(email, value),
-      ),
+  if (email.length > 254 || !EMAIL.test(email) || routes.length === 0) {
+    return notice(
+      c,
+      "Check the form",
+      "Pick at least one route and enter a valid email.",
+      400,
     );
   }
+  if (!(await signUp(c.env, email, routes, new URL(c.req.url).origin))) {
+    return notice(
+      c,
+      "We could not send the email",
+      "Please try again later.",
+      503,
+    );
+  }
+  return notice(
+    c,
+    "Check your email",
+    "If this address still needs confirming for the routes you picked, we emailed you a link. It works until 7 days after you first left this address. We send at most one email a day, so to add routes after that, try again tomorrow.",
+  );
+});
+
+const EXPIRED = [
+  "This link has expired",
+  "It may have been used already, or the address was not confirmed within 7 days. Leave your email on the form again.",
+] as const;
+
+web.get("/notify/confirm", async (c) => {
+  const token = c.req.query("token") ?? "";
+  const routes = token ? await pendingRoutes(c.env, token) : [];
+  if (routes.length === 0) return notice(c, ...EXPIRED, 400);
   return c.html(
     page(
       "Kotohiko",
       legalSide,
-      ok
-        ? html`<h1>You are on the list</h1>
-            <p class="lead">
-              We will email you once when a route you picked opens.
-            </p>
-            <p><a href="/">Back to Kotohiko</a></p>`
-        : html`<h1>Check the form</h1>
-            <p class="lead">Pick at least one route and enter a valid email.</p>
-            <p><a href="/#notify">Back to the form</a></p>`,
+      html`<h1>Confirm your email</h1>
+        <p class="lead">
+          Confirm to hear from Kotohiko once when one of these routes opens:
+        </p>
+        <ul>
+          ${routes.map((label) => html`<li>${label}</li>`)}
+        </ul>
+        <form method="post" action="/notify/confirm" class="actions">
+          <input type="hidden" name="token" value="${token}" />
+          <button class="primary" type="submit">Confirm</button>
+        </form>`,
     ),
-    ok ? 200 : 400,
   );
 });
+
+web.post("/notify/confirm", sameOrigin, async (c) => {
+  const form = await c.req.formData().catch(() => new FormData());
+  return (await confirm(c.env, String(form.get("token") ?? "")))
+    ? notice(
+        c,
+        "You are on the list",
+        "We will email you once when a route you picked opens.",
+      )
+    : notice(c, ...EXPIRED, 400);
+});
+
+const notice = (
+  c: Context<Env2>,
+  title: string,
+  text: string,
+  status: 200 | 400 | 503 = 200,
+) =>
+  c.html(
+    page(
+      "Kotohiko",
+      legalSide,
+      html`<h1>${title}</h1>
+        <p class="lead">${text}</p>
+        <p><a href="/#notify">Back to Kotohiko</a></p>`,
+    ),
+    status,
+  );
 
 web.post("/login", sameOrigin, async (c) => {
   const form = await c.req.formData();

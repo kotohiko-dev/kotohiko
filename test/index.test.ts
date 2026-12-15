@@ -37,7 +37,7 @@ test("status reports users by status and forwarded posts", async () => {
       "INSERT INTO posts (x_id, bsky_uri, bsky_cid, user_id) VALUES ('20', 'at://p/20', 'c', 1)",
     ),
     env.DB.prepare(
-      "INSERT INTO interest (email, route) VALUES ('a@example.com', 'x-threads')",
+      "INSERT INTO interest (email, route, confirmed_at) VALUES ('a@example.com', 'x-threads', CURRENT_TIMESTAMP), ('b@example.com', 'x-mastodon', NULL)",
     ),
   ]);
   const res = await app.request(
