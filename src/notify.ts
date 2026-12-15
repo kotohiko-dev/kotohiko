@@ -58,7 +58,7 @@ export async function signUp(
     ),
     db
       .prepare(
-        "UPDATE interest SET token = ?1 WHERE email = ?2 AND confirmed_at IS NULL AND NOT EXISTS (SELECT 1 FROM interest WHERE email = ?2 AND sent_at > datetime('now', '-1 day'))",
+        "UPDATE interest SET token = ?1 WHERE email = ?2 AND confirmed_at IS NULL AND token IS NULL AND NOT EXISTS (SELECT 1 FROM interest WHERE email = ?2 AND sent_at > datetime('now', '-1 day'))",
       )
       .bind(token, email),
     db
@@ -107,9 +107,9 @@ async function sendConfirmation(
           "Someone, hopefully you, asked Kotohiko to email this address once when one of these routes opens:",
           ...labels(routes),
           "",
-          `To confirm, open this link within 7 days: ${link}`,
+          `To confirm, open this link: ${link}`,
           "",
-          "If it wasn't you, ignore this email. We delete unconfirmed addresses after 7 days.",
+          "If it wasn't you, ignore this email. We delete an address that is not confirmed 7 days after it was left on the form, and the link stops working then.",
         ].join("\n"),
       }),
     });
@@ -141,6 +141,6 @@ export async function confirm(env: Env, token: string): Promise<boolean> {
 
 export async function dropUnconfirmed(env: Env) {
   await env.DB.prepare(
-    "DELETE FROM interest WHERE confirmed_at IS NULL AND coalesce(sent_at, created_at) < datetime('now', '-7 days')",
+    "DELETE FROM interest WHERE confirmed_at IS NULL AND created_at < datetime('now', '-7 days')",
   ).run();
 }

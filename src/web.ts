@@ -373,13 +373,13 @@ web.post("/notify", sameOrigin, async (c) => {
   return notice(
     c,
     "Check your email",
-    "If this address still needs confirming for the routes you picked, we emailed you a link. It works for 7 days. We send at most one email a day, so to add routes after that, try again tomorrow.",
+    "If this address still needs confirming for the routes you picked, we emailed you a link. It works until 7 days after you first left this address. We send at most one email a day, so to add routes after that, try again tomorrow.",
   );
 });
 
 const EXPIRED = [
   "This link has expired",
-  "It may be older than 7 days or already used. Leave your email on the form again.",
+  "It may have been used already, or the address was not confirmed within 7 days. Leave your email on the form again.",
 ] as const;
 
 web.get("/notify/confirm", async (c) => {
