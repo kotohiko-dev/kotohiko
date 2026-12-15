@@ -7,7 +7,9 @@ export const ROUTES: Record<string, string> = {
   "x-mastodon": "X to Mastodon",
 };
 
-export const notifyForm = html`<form method="post" action="/notify" class="notify" id="notify">
+export const notifyForm = (
+  siteKey?: string,
+) => html`<form method="post" action="/notify" class="notify" id="notify">
   <div class="fields">
     ${Object.entries(ROUTES).map(
       ([value, label]) =>
@@ -20,6 +22,20 @@ export const notifyForm = html`<form method="post" action="/notify" class="notif
       >Email
       <input type="email" name="email" autocomplete="email" required
     /></label>
+    ${
+      siteKey
+        ? html`<div
+              class="cf-turnstile"
+              data-sitekey="${siteKey}"
+              data-action="notify"
+            ></div>
+            <script
+              src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+              async
+              defer
+            ></script>`
+        : ""
+    }
     <button class="secondary block" type="submit">Notify me</button>
     <p class="help">
       We email you a link to confirm. We use your email only for this, then
@@ -137,7 +153,12 @@ const proofPair = html`<figure class="proof">
   </figure>
 </figure>`;
 
-export const landingPage = (origin: string, error?: string, source?: string) =>
+export const landingPage = (
+  origin: string,
+  error?: string,
+  source?: string,
+  siteKey?: string,
+) =>
   page(
     "Kotohiko · Forward your X posts to Bluesky",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
@@ -223,7 +244,7 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             a route you pick opens. Want another pair of networks?
             <a href="${REPO}/issues/30">Tell us on GitHub</a>.
           </p>
-          ${notifyForm}
+          ${notifyForm(siteKey)}
         </div>
       </section>
 

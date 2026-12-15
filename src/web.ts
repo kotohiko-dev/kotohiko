@@ -27,10 +27,10 @@ import {
   robots,
   sitemap,
 } from "./markdown.ts";
-import { confirm, signUp } from "./notify.ts";
+import { confirm, type NotifyEnv, passesTurnstile, signUp } from "./notify.ts";
 import { og, proof } from "./proof.ts";
 
-type Env2 = { Bindings: Env; Variables: { account: Account } };
+type Env2 = { Bindings: NotifyEnv; Variables: { account: Account } };
 
 const COOKIE = "session";
 
@@ -198,7 +198,7 @@ async function dashboard(c: Context<Env2>, error?: string) {
             Kotohiko is adding more routes. Leave your email to hear once when a
             route you pick opens.
           </p>
-          ${notifyForm}
+          ${notifyForm(env.TURNSTILE_SITE_KEY)}
         </section>
         <section class="account" aria-labelledby="account-heading">
           <h2 id="account-heading">Account</h2>
@@ -317,6 +317,7 @@ web.get("/", async (c) => {
       new URL(c.req.url).origin,
       undefined,
       signupSource(c.req.url, c.req.header("Referer")),
+      c.env.TURNSTILE_SITE_KEY,
     ),
   );
 });
@@ -336,6 +337,22 @@ web.post("/notify", sameOrigin, async (c) => {
       c,
       "Check the form",
       "Pick at least one route and enter a valid email.",
+      400,
+    );
+  }
+  const url = new URL(c.req.url);
+  if (
+    !(await passesTurnstile(
+      c.env,
+      String(form.get("cf-turnstile-response") ?? ""),
+      c.req.header("CF-Connecting-IP"),
+      url.hostname,
+    ))
+  ) {
+    return notice(
+      c,
+      "Check the form",
+      "We could not check that you are not a bot. Try the form again.",
       400,
     );
   }
@@ -430,6 +447,7 @@ web.post("/login", sameOrigin, async (c) => {
         new URL(c.req.url).origin,
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
+        c.env.TURNSTILE_SITE_KEY,
       ),
       401,
     );

@@ -39,6 +39,15 @@ beforeEach(async () => {
         ? Response.json(profile)
         : new Response("not found", { status: 404 });
     }
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      const form = new URLSearchParams(String(init?.body));
+      return Response.json({
+        success: form.get("secret") === "turnstile-secret",
+        action: "notify",
+        hostname:
+          form.get("response") === "other-site" ? "example.com" : "localhost",
+      });
+    }
     if (url === "https://api.resend.com/emails") {
       const { to, text } = JSON.parse(String(init?.body));
       if (resendStatus !== 200)
@@ -518,6 +527,42 @@ test("notify stores the email once per picked route and sends one confirmation",
   );
   expect(mails[0].key).toBe(`confirm-${results[0].token}`);
   expect(results.every((row) => row.confirmed_at === null)).toBe(true);
+});
+
+test("with Turnstile set up, notify needs a valid token for this site", async () => {
+  const guarded = {
+    ...env,
+    TURNSTILE_SITE_KEY: "site-key",
+    TURNSTILE_SECRET: "turnstile-secret",
+  };
+  expect(await (await app.request("/", {}, guarded)).text()).toContain(
+    'data-sitekey="site-key"',
+  );
+  const send = (fields: Record<string, string>) =>
+    app.request(
+      "/notify",
+      {
+        method: "POST",
+        headers: { Origin: ORIGIN },
+        body: new URLSearchParams({
+          email: "me@example.com",
+          route: "x-threads",
+          ...fields,
+        }),
+      },
+      guarded,
+    );
+  expect((await send({})).status).toBe(400);
+  expect((await send({ "cf-turnstile-response": "other-site" })).status).toBe(
+    400,
+  );
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM interest").first("n"),
+  ).toBe(0);
+  expect(mails).toHaveLength(0);
+  expect((await send({ "cf-turnstile-response": "token" })).status).toBe(200);
+  expect(mails).toHaveLength(1);
+  expect(await (await get("/")).text()).not.toContain("cf-turnstile");
 });
 
 test("a route added before confirming shares the pending link", async () => {

@@ -5,6 +5,7 @@ import { REPORT_CRON } from "./src/report.ts";
 const reportTo = process.env.KOTOHIKO_REPORT_TO;
 const domain = process.env.KOTOHIKO_DOMAIN;
 const notifyFrom = process.env.KOTOHIKO_NOTIFY_FROM;
+const turnstileSiteKey = process.env.KOTOHIKO_TURNSTILE_SITE_KEY;
 
 export default defineConfig({
   worker: {
@@ -33,6 +34,12 @@ export default defineConfig({
         ? {
             RESEND_API_KEY: bindings.secret(),
             NOTIFY_FROM: bindings.json(notifyFrom),
+          }
+        : {}),
+      ...(turnstileSiteKey
+        ? {
+            TURNSTILE_SITE_KEY: bindings.json(turnstileSiteKey),
+            TURNSTILE_SECRET: bindings.secret(),
           }
         : {}),
     },
