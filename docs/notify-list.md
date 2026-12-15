@@ -7,20 +7,26 @@ accounts, so deleting an account does not remove them.
 ## Delete an address on request
 
 When someone asks at privacy@kotohiko.com to have their email removed, delete
-every route for that address, then check that nothing is left:
+every route for that address, then check that nothing is left. Read the
+address into a variable instead of pasting it into the command, so the shell
+never runs anything inside it:
 
 ```sh
+read -r EMAIL
 npx cf d1 query <database-id> --sql \
-  "DELETE FROM interest WHERE email = ?1" --params "someone@example.com"
+  "DELETE FROM interest WHERE email = lower(?1)" --params "$EMAIL"
 npx cf d1 query <database-id> --sql \
-  "SELECT count(*) AS n FROM interest WHERE email = ?1" --params "someone@example.com"
+  "SELECT count(*) AS n FROM interest WHERE email = lower(?1)" --params "$EMAIL"
 ```
 
-Addresses are stored in lowercase, so lowercase the address first. Reply to the
-person once `n` is 0.
+Reply to the person once `n` is 0.
 
 ## When a route opens
 
-1. Select the addresses that picked the route.
-2. Send one email about the route through Cloudflare, as the Privacy Policy says.
-3. Delete the rows for that route.
+1. Remove the route from `ROUTES` in `src/landing.ts` and deploy, so the form
+   stops taking new signups for it.
+2. Select the addresses that picked the route.
+3. For each address, send one email about the route, and right after it is
+   sent, delete that address's row for the route. If sending stops halfway,
+   the rows left are the people not yet told. Select again before you resume,
+   and never reuse an old list, so removals made in between are respected.
