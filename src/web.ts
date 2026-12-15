@@ -315,7 +315,7 @@ web.get("/", async (c) => {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 web.post("/notify", sameOrigin, async (c) => {
-  const form = await c.req.formData();
+  const form = await c.req.formData().catch(() => new FormData());
   const email = String(form.get("email") ?? "")
     .trim()
     .toLowerCase();

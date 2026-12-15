@@ -498,6 +498,16 @@ test("notify rejects a bad email or no route", async () => {
     (await post("/notify", { email: "nope", route: "x-threads" })).status,
   ).toBe(400);
   expect((await post("/notify", { email: "me@example.com" })).status).toBe(400);
+  const malformed = await app.request(
+    "/notify",
+    {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "multipart/form-data" },
+      body: "x",
+    },
+    env,
+  );
+  expect(malformed.status).toBe(400);
   expect(
     await env.DB.prepare("SELECT count(*) AS n FROM interest").first("n"),
   ).toBe(0);
