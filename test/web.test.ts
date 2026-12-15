@@ -616,7 +616,7 @@ test("an old confirmation link no longer works", async () => {
   await post("/notify", { email: "me@example.com", route: "x-threads" });
   const token = linkIn(mails[0].text);
   await env.DB.prepare(
-    "UPDATE interest SET sent_at = datetime('now', '-8 days')",
+    "UPDATE interest SET created_at = datetime('now', '-8 days')",
   ).run();
   expect((await get(`/notify/confirm?token=${token}`)).status).toBe(400);
   expect((await post("/notify/confirm", { token })).status).toBe(400);
@@ -660,6 +660,21 @@ test("unconfirmed signups are dropped 7 days after they were left", async () => 
     { email: "kept@example.com" },
     { email: "new@example.com" },
   ]);
+});
+
+test("a signup older than 7 days starts over, and its old link is dead", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  const token = linkIn(mails[0].text);
+  await env.DB.prepare(
+    "UPDATE interest SET created_at = datetime('now', '-8 days'), sent_at = datetime('now', '-8 days')",
+  ).run();
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  expect(mails).toHaveLength(2);
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  expect(
+    (await post("/notify/confirm", { token: linkIn(mails[1].text) })).status,
+  ).toBe(200);
 });
 
 test("asking again never replaces a link that still works", async () => {
