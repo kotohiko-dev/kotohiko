@@ -595,16 +595,16 @@ test("notify says so when the confirmation cannot be sent", async () => {
   expect(mails).toHaveLength(1);
 });
 
-test("unconfirmed signups are dropped after 7 days", async () => {
+test("unconfirmed signups are dropped 7 days after they were left", async () => {
   await env.DB.batch([
     env.DB.prepare(
-      "INSERT INTO interest (email, route, sent_at) VALUES ('old@example.com', 'x-threads', datetime('now', '-8 days'))",
+      "INSERT INTO interest (email, route, created_at, sent_at) VALUES ('old@example.com', 'x-threads', datetime('now', '-8 days'), datetime('now'))",
     ),
     env.DB.prepare(
-      "INSERT INTO interest (email, route, sent_at) VALUES ('new@example.com', 'x-threads', datetime('now'))",
+      "INSERT INTO interest (email, route, created_at) VALUES ('new@example.com', 'x-threads', datetime('now', '-6 days'))",
     ),
     env.DB.prepare(
-      "INSERT INTO interest (email, route, sent_at, confirmed_at) VALUES ('kept@example.com', 'x-threads', datetime('now', '-8 days'), datetime('now', '-8 days'))",
+      "INSERT INTO interest (email, route, created_at, confirmed_at) VALUES ('kept@example.com', 'x-threads', datetime('now', '-8 days'), datetime('now', '-8 days'))",
     ),
   ]);
   await dropUnconfirmed(env);
@@ -615,6 +615,17 @@ test("unconfirmed signups are dropped after 7 days", async () => {
     { email: "kept@example.com" },
     { email: "new@example.com" },
   ]);
+});
+
+test("asking again never replaces a link that still works", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  const token = linkIn(mails[0].text);
+  await env.DB.prepare(
+    "UPDATE interest SET sent_at = datetime('now', '-2 days')",
+  ).run();
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  expect(mails).toHaveLength(1);
+  expect((await post("/notify/confirm", { token })).status).toBe(200);
 });
 
 test("notify rejects a bad email or no route", async () => {
