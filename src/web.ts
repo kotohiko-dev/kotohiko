@@ -17,7 +17,7 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
-import { landingPage, ROUTES } from "./landing.ts";
+import { landingPage, notifyForm, ROUTES } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import {
@@ -191,6 +191,14 @@ async function dashboard(c: Context<Env2>, error?: string) {
           <button class="quiet" type="submit">Sign out</button>
         </form>`,
       html`${main}
+        <section class="account" aria-labelledby="next-heading">
+          <h2 id="next-heading">Coming next</h2>
+          <p>
+            Kotohiko is adding more routes. Leave your email to hear once when a
+            route you pick opens.
+          </p>
+          ${notifyForm}
+        </section>
         <section class="account" aria-labelledby="account-heading">
           <h2 id="account-heading">Account</h2>
           <div class="panel" style="margin-top: 0">

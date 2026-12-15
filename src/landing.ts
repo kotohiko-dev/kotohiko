@@ -7,6 +7,27 @@ export const ROUTES: Record<string, string> = {
   "x-mastodon": "X to Mastodon",
 };
 
+export const notifyForm = html`<form method="post" action="/notify" class="notify" id="notify">
+  <div class="fields">
+    ${Object.entries(ROUTES).map(
+      ([value, label]) =>
+        html`<label class="confirm"
+          ><input type="checkbox" name="route" value="${value}" />
+          ${label}</label
+        >`,
+    )}
+    <label
+      >Email
+      <input type="email" name="email" autocomplete="email" required
+    /></label>
+    <button class="secondary block" type="submit">Notify me</button>
+    <p class="help">
+      We use your email only for this, then delete it. See the
+      <a href="/privacy">Privacy Policy</a>.
+    </p>
+  </div>
+</form>`;
+
 const signInForm = (error?: string, source?: string) => html`<form
   method="post"
   action="/login"
@@ -201,26 +222,7 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             a route you pick opens. Want another pair of networks?
             <a href="${REPO}/issues/30">Tell us on GitHub</a>.
           </p>
-          <form method="post" action="/notify" class="notify" id="notify">
-            <div class="fields">
-              ${Object.entries(ROUTES).map(
-                ([value, label]) =>
-                  html`<label class="confirm"
-                    ><input type="checkbox" name="route" value="${value}" />
-                    ${label}</label
-                  >`,
-              )}
-              <label
-                >Email
-                <input type="email" name="email" autocomplete="email" required
-              /></label>
-              <button class="secondary block" type="submit">Notify me</button>
-              <p class="help">
-                We use your email only for this, then delete it. See the
-                <a href="/privacy">Privacy Policy</a>.
-              </p>
-            </div>
-          </form>
+          ${notifyForm}
         </div>
       </section>
 

@@ -112,6 +112,7 @@ test("signing in stores the user with an encrypted app password", async () => {
   expect(row?.app_password_enc).not.toContain("app-password");
   const page = await (await get("/dashboard", cookie)).text();
   expect(page).toContain(await verificationCode(env, row?.id as number));
+  expect(page).toContain('action="/notify"');
 });
 
 test("signing in again updates the same user", async () => {
