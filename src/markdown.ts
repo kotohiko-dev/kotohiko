@@ -32,7 +32,7 @@ export const landingMarkdown = (origin: string) => `# Kotohiko
 
 Post on X. It's on Bluesky too.
 
-Kotohiko forwards your new X posts to Bluesky within 15 minutes, with threads, images, videos, and link cards. It is a free beta with a limited number of spots; when it is full, you join a waitlist.
+Kotohiko checks X every 15 minutes and forwards your new posts to Bluesky, with threads, images, videos, and link cards. It is a free beta with a limited number of spots; when it is full, you join a waitlist.
 
 ## What carries over
 
@@ -54,7 +54,11 @@ Not forwarded:
 
 1. Sign in with a Bluesky app password at ${origin}/.
 2. Prove your X account with a code in your bio.
-3. Post on X as usual. New public posts appear on Bluesky within 15 minutes.
+3. Post on X as usual. Kotohiko checks every 15 minutes and forwards new public posts to Bluesky.
+
+## Coming next
+
+Kotohiko is adding Instagram Reels to TikTok, X to Threads, and X to Mastodon. They will be open source too, so you can run your own copy. Leave your email at ${origin}/#notify to hear once when a route you pick opens. Want another pair of networks? Tell us at ${REPO}/issues/30.
 
 ## Your accounts stay yours
 

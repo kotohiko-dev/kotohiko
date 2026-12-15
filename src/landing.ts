@@ -1,6 +1,33 @@
 import { html } from "hono/html";
 import { ARROW, alert, page, REPO } from "./layout.ts";
 
+export const ROUTES: Record<string, string> = {
+  "instagram-tiktok": "Instagram Reels to TikTok",
+  "x-threads": "X to Threads",
+  "x-mastodon": "X to Mastodon",
+};
+
+export const notifyForm = html`<form method="post" action="/notify" class="notify" id="notify">
+  <div class="fields">
+    ${Object.entries(ROUTES).map(
+      ([value, label]) =>
+        html`<label class="confirm"
+          ><input type="checkbox" name="route" value="${value}" />
+          ${label}</label
+        >`,
+    )}
+    <label
+      >Email
+      <input type="email" name="email" autocomplete="email" required
+    /></label>
+    <button class="secondary block" type="submit">Notify me</button>
+    <p class="help">
+      We use your email only for this, then delete it. See the
+      <a href="/privacy">Privacy Policy</a>.
+    </p>
+  </div>
+</form>`;
+
 const signInForm = (error?: string, source?: string) => html`<form
   method="post"
   action="/login"
@@ -118,8 +145,8 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
         <div class="hero-head">
           <h1 class="display">Post on X.<br />It's on Bluesky too.</h1>
           <p class="lead">
-            Kotohiko forwards your new X posts to Bluesky within 15 minutes,
-            with threads, images, videos, and link cards.
+            Kotohiko checks X every 15 minutes and forwards your new posts to
+            Bluesky, with threads, images, videos, and link cards.
           </p>
         </div>
         ${proofPair} ${signInForm(error, source)}
@@ -159,8 +186,8 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             <li>Sign in with a Bluesky app password.</li>
             <li>Prove your X account with a code in your bio.</li>
             <li>
-              Post on X as usual. New public posts appear on Bluesky within 15
-              minutes.
+              Post on X as usual. Kotohiko checks every 15 minutes and forwards
+              new public posts to Bluesky.
             </li>
           </ol>
           ${dashboard}
@@ -183,6 +210,19 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             <a href="${REPO}">Source on GitHub</a> ·
             <a href="${REPO}#deploy-your-own">Deploy your own</a>
           </p>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="next-heading">
+        <h2 class="section-title" id="next-heading">Coming next</h2>
+        <div class="columns">
+          <p>
+            Kotohiko is adding more routes. They will be open source too, so you
+            can run your own copy. Leave your email to hear once when
+            a route you pick opens. Want another pair of networks?
+            <a href="${REPO}/issues/30">Tell us on GitHub</a>.
+          </p>
+          ${notifyForm}
         </div>
       </section>
 

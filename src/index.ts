@@ -15,28 +15,37 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/status", async (c) => {
   const db = c.env.DB;
-  const [{ results: users }, { results: sources }, count, { results: latest }] =
-    await Promise.all([
-      db
-        .prepare("SELECT status, count(*) AS n FROM users GROUP BY status")
-        .all<{ status: string; n: number }>(),
-      db
-        .prepare(
-          "SELECT coalesce(source, '(none)') AS source, count(*) AS n FROM users GROUP BY 1",
-        )
-        .all<{ source: string; n: number }>(),
-      db.prepare("SELECT count(*) AS n FROM posts").first<number>("n"),
-      db
-        .prepare(
-          "SELECT x_id, bsky_uri, user_id, created_at FROM posts ORDER BY created_at DESC LIMIT 5",
-        )
-        .all(),
-    ]);
+  const [
+    { results: users },
+    { results: sources },
+    count,
+    { results: latest },
+    { results: interest },
+  ] = await Promise.all([
+    db
+      .prepare("SELECT status, count(*) AS n FROM users GROUP BY status")
+      .all<{ status: string; n: number }>(),
+    db
+      .prepare(
+        "SELECT coalesce(source, '(none)') AS source, count(*) AS n FROM users GROUP BY 1",
+      )
+      .all<{ source: string; n: number }>(),
+    db.prepare("SELECT count(*) AS n FROM posts").first<number>("n"),
+    db
+      .prepare(
+        "SELECT x_id, bsky_uri, user_id, created_at FROM posts ORDER BY created_at DESC LIMIT 5",
+      )
+      .all(),
+    db
+      .prepare("SELECT route, count(*) AS n FROM interest GROUP BY route")
+      .all<{ route: string; n: number }>(),
+  ]);
   return c.json({
     users: Object.fromEntries(users.map((row) => [row.status, row.n])),
     sources: Object.fromEntries(sources.map((row) => [row.source, row.n])),
     forwarded: count,
     latest,
+    interest: Object.fromEntries(interest.map((row) => [row.route, row.n])),
   });
 });
 

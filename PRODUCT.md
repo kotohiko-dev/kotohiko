@@ -14,7 +14,7 @@ A second, smaller audience is developers who self-host Kotohiko on their own Clo
 
 ## Product Purpose
 
-Kotohiko forwards a person's own X posts to their Bluesky account automatically. Success means a user signs up in a few minutes, and from then on, every new post they make on X appears on Bluesky within 15 minutes, in the same shape, with no further effort.
+Kotohiko forwards a person's own X posts to their Bluesky account automatically. Success means a user signs up in a few minutes, and from then on, every new post they make on X appears on Bluesky after the next check (every 15 minutes), in the same shape, with no further effort.
 
 ## Positioning
 
