@@ -58,7 +58,7 @@ Not forwarded:
 
 ## Coming next
 
-Kotohiko is adding Instagram Reels to TikTok, X to Threads, and X to Mastodon. They will be open source too, so you can run your own copy. Leave your email at ${origin}/#notify to hear once when a route you pick opens. Want another pair of networks? Tell us at ${REPO}/issues/30.
+Kotohiko is adding Instagram Reels to TikTok, X to Threads, and X to Mastodon. They will be open source too, so you can run your own copy. Leave your email at ${origin}/notify to hear once when a route you pick opens. Want another pair of networks? Tell us at ${REPO}/issues/30.
 
 ## Your accounts stay yours
 

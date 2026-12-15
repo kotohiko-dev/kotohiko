@@ -323,12 +323,27 @@ web.get("/", async (c) => {
       new URL(c.req.url).origin,
       undefined,
       signupSource(c.req.url, c.req.header("Referer")),
-      c.env.TURNSTILE_SITE_KEY,
     ),
   );
 });
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+web.get("/notify", (c) =>
+  c.html(
+    page(
+      "Coming next · Kotohiko",
+      legalSide,
+      html`<h1>Coming next</h1>
+        <p class="lead">
+          Kotohiko is adding more routes. They will be open source too, so you
+          can run your own copy. Leave your email to hear once when a route you
+          pick opens.
+        </p>
+        ${notifyForm(c.env.TURNSTILE_SITE_KEY)}`,
+    ),
+  ),
+);
 
 web.post("/notify", sameOrigin, async (c) => {
   const form = await c.req.formData().catch(() => new FormData());
@@ -428,7 +443,7 @@ const notice = (
       legalSide,
       html`<h1>${title}</h1>
         <p class="lead">${text}</p>
-        <p><a href="/#notify">Back to Kotohiko</a></p>`,
+        <p><a href="/notify">Back to the form</a></p>`,
     ),
     status,
   );
@@ -447,7 +462,6 @@ web.post("/login", sameOrigin, async (c) => {
         new URL(c.req.url).origin,
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
-        c.env.TURNSTILE_SITE_KEY,
       ),
       401,
     );

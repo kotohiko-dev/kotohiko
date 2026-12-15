@@ -539,7 +539,11 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
     TURNSTILE_SITE_KEY: "site-key",
     TURNSTILE_SECRET: "turnstile-secret",
   };
-  expect(await (await app.request("/", {}, guarded)).text()).toContain(
+  const home = await (await app.request("/", {}, guarded)).text();
+  expect(home).toContain('name="password"');
+  expect(home).not.toContain("cf-turnstile");
+  expect(home).toContain('href="/notify"');
+  expect(await (await app.request("/notify", {}, guarded)).text()).toContain(
     'data-sitekey="site-key"',
   );
   const send = (fields: Record<string, string>) =>

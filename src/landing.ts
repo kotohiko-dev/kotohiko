@@ -153,12 +153,7 @@ const proofPair = html`<figure class="proof">
   </figure>
 </figure>`;
 
-export const landingPage = (
-  origin: string,
-  error?: string,
-  source?: string,
-  siteKey?: string,
-) =>
+export const landingPage = (origin: string, error?: string, source?: string) =>
   page(
     "Kotohiko · Forward your X posts to Bluesky",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
@@ -244,7 +239,9 @@ export const landingPage = (
             a route you pick opens. Want another pair of networks?
             <a href="${REPO}/issues/30">Tell us on GitHub</a>.
           </p>
-          ${notifyForm(siteKey)}
+          <p>
+            <a class="secondary button-link" href="/notify">Get notified</a>
+          </p>
         </div>
       </section>
 
