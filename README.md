@@ -106,6 +106,10 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    Later deploys keep the secrets, so `npm run deploy` is enough. When you update to a newer version, apply its D1 migrations first with `npx cf d1 migrations apply <DATABASE_ID>`, then run `npm run deploy`. To serve it on your own domain in your Cloudflare account, set `KOTOHIKO_DOMAIN` when you deploy, for example `KOTOHIKO_DOMAIN=example.com npm run deploy`; the `workers.dev` URL is then turned off.
 
+   The "Coming next" form on the home page sends a confirmation email through [Resend](https://resend.com). It stays off unless you set it up: verify a sending domain in Resend, add `RESEND_API_KEY` to `.dev.vars`, and set `KOTOHIKO_NOTIFY_FROM` to an address on that domain when you deploy, for example `KOTOHIKO_NOTIFY_FROM=notify@mail.example.com npm run deploy -- --secrets-file .dev.vars`. Without it, the form answers that it could not send the email.
+
+   To keep bots off that form, create a [Turnstile](https://developers.cloudflare.com/turnstile/) widget for your domain, add its secret key as `TURNSTILE_SECRET` in `.dev.vars`, and set `KOTOHIKO_TURNSTILE_SITE_KEY` to its site key when you deploy. Without it, the form has no bot check.
+
 7. Add yourself as a user. The script checks your Bluesky login, encrypts the app password, and writes the database change to `add-user.json`.
 
    ```sh
@@ -116,7 +120,7 @@ Kotohiko runs on your own Cloudflare account. You never give your X password to 
 
    You can also open your Worker's URL (`https://kotohiko.<your-subdomain>.workers.dev`), sign in with Bluesky, and verify your X account there.
 
-That's it. Posts you make from now on appear on Bluesky within 15 minutes.
+That's it. Kotohiko checks X every 15 minutes and forwards the posts you make from now on to Bluesky.
 
 Anyone who can open your Worker's URL can sign up. To keep it to yourself, put the whole Worker behind Cloudflare Access (see [Status page](#status-page)). `BETA_LIMIT` in `cloudflare.config.ts` only caps how many accounts forward at once; it does not decide who can sign up.
 

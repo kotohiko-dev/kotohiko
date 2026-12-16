@@ -156,7 +156,8 @@ export const STYLE = html`<style>
     color: #d0d6e0;
   }
   input[type="text"],
-  input[type="password"] {
+  input[type="password"],
+  input[type="email"] {
     width: 100%;
     height: 40px;
     padding: 0 12px;
@@ -440,6 +441,14 @@ export const STYLE = html`<style>
     margin: 3px 0 0;
     accent-color: var(--danger);
   }
+  .notify .confirm {
+    margin: 0;
+    font-size: 14px;
+    color: #d0d6e0;
+  }
+  .notify .confirm input {
+    accent-color: var(--accent);
+  }
   .delete {
     padding: 14px 16px;
     border-top: 1px solid var(--line);
@@ -635,6 +644,7 @@ export const STYLE = html`<style>
   .button-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     height: 40px;
     padding: 0 16px;
     border-radius: var(--radius);
@@ -763,7 +773,7 @@ const social = (title: string, origin: string) =>
     <meta property="og:title" content="${title}" />
     <meta
       property="og:description"
-      content="Your new X posts, forwarded to Bluesky within 15 minutes. Free and open source."
+      content="Kotohiko checks X every 15 minutes and forwards your new posts to Bluesky. Free and open source."
     />
     <meta property="og:url" content="${origin}/" />
     <meta property="og:image" content="${origin}/og.jpg" />
@@ -778,7 +788,7 @@ const social = (title: string, origin: string) =>
           name: "Kotohiko",
           url: `${origin}/`,
           description:
-            "Forwards your new X posts to Bluesky within 15 minutes, with threads, images, videos, and link cards.",
+            "Checks X every 15 minutes and forwards your new posts to Bluesky, with threads, images, videos, and link cards.",
           applicationCategory: "SocialNetworkingApplication",
           operatingSystem: "Web",
           isAccessibleForFree: true,

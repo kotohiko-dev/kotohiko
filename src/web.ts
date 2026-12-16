@@ -17,7 +17,7 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
-import { landingPage } from "./landing.ts";
+import { landingPage, notifyForm, ROUTES, signInForm } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import {
@@ -27,9 +27,16 @@ import {
   robots,
   sitemap,
 } from "./markdown.ts";
+import {
+  confirm,
+  type NotifyEnv,
+  passesTurnstile,
+  pendingRoutes,
+  signUp,
+} from "./notify.ts";
 import { og, proof } from "./proof.ts";
 
-type Env2 = { Bindings: Env; Variables: { account: Account } };
+type Env2 = { Bindings: NotifyEnv; Variables: { account: Account } };
 
 const COOKIE = "session";
 
@@ -150,8 +157,8 @@ async function dashboard(c: Context<Env2>, error?: string) {
           ${pill("live", "Live")}
         </div>
         <p class="lead">
-          New posts by @${account.x_username} on X appear on Bluesky as
-          @${account.bsky_handle} within 15 minutes.
+          Kotohiko checks X every 15 minutes and forwards new posts by
+          @${account.x_username} to Bluesky as @${account.bsky_handle}.
         </p>
         <div class="panel">
           ${route(account)}
@@ -191,6 +198,14 @@ async function dashboard(c: Context<Env2>, error?: string) {
           <button class="quiet" type="submit">Sign out</button>
         </form>`,
       html`${main}
+        <section class="account" aria-labelledby="next-heading">
+          <h2 id="next-heading">Coming next</h2>
+          <p>
+            Kotohiko is adding more routes. Leave your email to hear once when a
+            route you pick opens.
+          </p>
+          ${notifyForm(env.TURNSTILE_SITE_KEY)}
+        </section>
         <section class="account" aria-labelledby="account-heading">
           <h2 id="account-heading">Account</h2>
           <div class="panel" style="margin-top: 0">
@@ -306,11 +321,149 @@ web.get("/", async (c) => {
   return c.html(
     landingPage(
       new URL(c.req.url).origin,
-      undefined,
       signupSource(c.req.url, c.req.header("Referer")),
     ),
   );
 });
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const signInPage = (error?: string, source?: string) =>
+  page(
+    "Sign in · Kotohiko",
+    legalSide,
+    html`<h1>Sign in with Bluesky</h1>
+      ${signInForm(error, source)}`,
+  );
+
+web.get("/signin", async (c) => {
+  const did = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
+  if (did && (await findAccount(c.env, did))) {
+    return c.redirect("/dashboard");
+  }
+  return c.html(
+    signInPage(undefined, signupSource(c.req.url, c.req.header("Referer"))),
+  );
+});
+
+web.get("/notify", (c) =>
+  c.html(
+    page(
+      "Coming next · Kotohiko",
+      legalSide,
+      html`<h1>Coming next</h1>
+        <p class="lead">
+          Kotohiko is adding more routes. They will be open source too, so you
+          can run your own copy. Leave your email to hear once when a route you
+          pick opens.
+        </p>
+        ${notifyForm(c.env.TURNSTILE_SITE_KEY)}`,
+    ),
+  ),
+);
+
+web.post("/notify", sameOrigin, async (c) => {
+  const form = await c.req.formData().catch(() => new FormData());
+  const email = String(form.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const routes = [...new Set(form.getAll("route").map(String))].filter(
+    (value) => Object.hasOwn(ROUTES, value),
+  );
+  if (email.length > 254 || !EMAIL.test(email) || routes.length === 0) {
+    return notice(
+      c,
+      "Check the form",
+      "Pick at least one route and enter a valid email.",
+      400,
+    );
+  }
+  const url = new URL(c.req.url);
+  if (
+    !(await passesTurnstile(
+      c.env,
+      String(form.get("cf-turnstile-response") ?? ""),
+      c.req.header("CF-Connecting-IP"),
+      url.hostname,
+    ))
+  ) {
+    return notice(
+      c,
+      "Check the form",
+      "We could not check that you are not a bot. Try the form again.",
+      400,
+    );
+  }
+  if (!(await signUp(c.env, email, routes, url.origin))) {
+    return notice(
+      c,
+      "We could not send the email",
+      "Please try again later.",
+      503,
+    );
+  }
+  return notice(
+    c,
+    "Check your email",
+    "If this address still needs confirming for the routes you picked, we emailed you a link. It works until 7 days after you first left this address. We send at most one email a day, so to add routes after that, try again tomorrow.",
+  );
+});
+
+const EXPIRED = [
+  "This link has expired",
+  "It may have been used already, or the address was not confirmed within 7 days. Leave your email on the form again.",
+] as const;
+
+web.get("/notify/confirm", async (c) => {
+  const token = c.req.query("token") ?? "";
+  const routes = token ? await pendingRoutes(c.env, token) : [];
+  if (routes.length === 0) return notice(c, ...EXPIRED, 400);
+  return c.html(
+    page(
+      "Kotohiko",
+      legalSide,
+      html`<h1>Confirm your email</h1>
+        <p class="lead">
+          Confirm to hear from Kotohiko once when one of these routes opens:
+        </p>
+        <ul>
+          ${routes.map((label) => html`<li>${label}</li>`)}
+        </ul>
+        <form method="post" action="/notify/confirm" class="actions">
+          <input type="hidden" name="token" value="${token}" />
+          <button class="primary" type="submit">Confirm</button>
+        </form>`,
+    ),
+  );
+});
+
+web.post("/notify/confirm", sameOrigin, async (c) => {
+  const form = await c.req.formData().catch(() => new FormData());
+  return (await confirm(c.env, String(form.get("token") ?? "")))
+    ? notice(
+        c,
+        "You are on the list",
+        "We will email you once when a route you picked opens.",
+      )
+    : notice(c, ...EXPIRED, 400);
+});
+
+const notice = (
+  c: Context<Env2>,
+  title: string,
+  text: string,
+  status: 200 | 400 | 503 = 200,
+) =>
+  c.html(
+    page(
+      "Kotohiko",
+      legalSide,
+      html`<h1>${title}</h1>
+        <p class="lead">${text}</p>
+        <p><a href="/notify">Back to the form</a></p>`,
+    ),
+    status,
+  );
 
 web.post("/login", sameOrigin, async (c) => {
   const form = await c.req.formData();
@@ -322,8 +475,7 @@ web.post("/login", sameOrigin, async (c) => {
     did = await signIn(c.env, handle, password, source ?? null);
   } catch {
     return c.html(
-      landingPage(
-        new URL(c.req.url).origin,
+      signInPage(
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
       ),

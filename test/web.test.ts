@@ -2,18 +2,24 @@ import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { promoteWaitlist, verificationCode } from "../src/account.ts";
 import { app } from "../src/index.ts";
+import { dropUnconfirmed } from "../src/notify.ts";
 import type { Profile } from "../src/socialdata.ts";
 import { signupSource, wantsMarkdown } from "../src/web.ts";
 import { xIdAt } from "../src/xid.ts";
 
 let profile: Profile | null = null;
+let mails: { to: string; text: string; key: string | null }[] = [];
+let resendStatus = 200;
 const ORIGIN = "http://localhost";
 
 beforeEach(async () => {
   profile = null;
+  mails = [];
+  resendStatus = 200;
   await env.DB.batch([
     env.DB.prepare("DELETE FROM posts"),
     env.DB.prepare("DELETE FROM users"),
+    env.DB.prepare("DELETE FROM interest"),
   ]);
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -32,6 +38,30 @@ beforeEach(async () => {
       return profile
         ? Response.json(profile)
         : new Response("not found", { status: 404 });
+    }
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      const form = new URLSearchParams(String(init?.body));
+      if (form.get("response") === "network-down") {
+        throw new TypeError("network down");
+      }
+      return Response.json({
+        success: form.get("secret") === "turnstile-secret",
+        action: "notify",
+        hostname:
+          form.get("response") === "other-site" ? "example.com" : "localhost",
+      });
+    }
+    if (url === "https://api.resend.com/emails") {
+      const { to, text } = JSON.parse(String(init?.body));
+      if (resendStatus === 0) throw new TypeError("network down");
+      if (resendStatus !== 200)
+        return new Response("no", { status: resendStatus });
+      mails.push({
+        to,
+        text,
+        key: new Headers(init?.headers).get("Idempotency-Key"),
+      });
+      return Response.json({ id: "email-id" });
     }
     throw new Error(`unexpected fetch ${url}`);
   });
@@ -111,6 +141,7 @@ test("signing in stores the user with an encrypted app password", async () => {
   expect(row?.app_password_enc).not.toContain("app-password");
   const page = await (await get("/dashboard", cookie)).text();
   expect(page).toContain(await verificationCode(env, row?.id as number));
+  expect(page).toContain('action="/notify"');
 });
 
 test("signing in again updates the same user", async () => {
@@ -312,7 +343,12 @@ test("signing up keeps where the user came from, once", async () => {
       env,
     )
   ).text();
-  expect(page).toContain('name="source" value="news.ycombinator.com"');
+  expect(page).not.toContain('name="password"');
+  expect(page).toContain('href="/signin?ref=news.ycombinator.com"');
+  const signin = await (await get("/signin?ref=news.ycombinator.com")).text();
+  expect(signin).toContain('name="password"');
+  expect(signin).toContain('name="source" value="news.ycombinator.com"');
+  expect(signin).not.toContain("devhunt.org/badge");
 
   const login = (source: string) =>
     post("/login", {
@@ -400,7 +436,7 @@ test("robots.txt and the sitemap point agents at the public pages", async () => 
     "<loc>http://localhost/terms</loc><lastmod>2026-12-07</lastmod>",
   );
   expect(xml).toContain(
-    "<loc>http://localhost/privacy</loc><lastmod>2026-12-13</lastmod>",
+    "<loc>http://localhost/privacy</loc><lastmod>2026-12-16</lastmod>",
   );
 });
 
@@ -465,4 +501,243 @@ test("the landing page serves its proof screenshots", async () => {
   }
   expect((await get("/proof/other.webp")).status).toBe(404);
   expect((await get("/proof/constructor.webp")).status).toBe(404);
+});
+
+test("notify stores the email once per picked route and sends one confirmation", async () => {
+  const body = new URLSearchParams([
+    ["email", " Me@Example.com "],
+    ["route", "instagram-tiktok"],
+    ["route", "x-threads"],
+    ["route", "instagram-tiktok"],
+    ["route", "unknown"],
+  ]);
+  const send = () =>
+    app.request(
+      "/notify",
+      { method: "POST", headers: { Origin: ORIGIN }, body },
+      env,
+    );
+  const first = await send();
+  expect(first.status).toBe(200);
+  expect(await first.text()).toContain("Check your email");
+  expect((await send()).status).toBe(200);
+  expect(mails).toHaveLength(1);
+  expect(mails[0].to).toBe("me@example.com");
+  const { results } = await env.DB.prepare(
+    "SELECT email, route, token, confirmed_at FROM interest ORDER BY route",
+  ).all<{ email: string; route: string; token: string; confirmed_at: null }>();
+  expect(results.map((row) => [row.email, row.route])).toEqual([
+    ["me@example.com", "instagram-tiktok"],
+    ["me@example.com", "x-threads"],
+  ]);
+  expect(results[0].token).toBe(results[1].token);
+  expect(mails[0].text).toContain(
+    `${ORIGIN}/notify/confirm?token=${results[0].token}`,
+  );
+  expect(mails[0].key).toBe(`confirm-${results[0].token}`);
+  expect(results.every((row) => row.confirmed_at === null)).toBe(true);
+});
+
+test("with Turnstile set up, notify needs a valid token for this site", async () => {
+  const guarded = {
+    ...env,
+    TURNSTILE_SITE_KEY: "site-key",
+    TURNSTILE_SECRET: "turnstile-secret",
+  };
+  const home = await (await app.request("/", {}, guarded)).text();
+  expect(home).not.toContain("cf-turnstile");
+  const signin = await (await app.request("/signin", {}, guarded)).text();
+  expect(signin).toContain('name="password"');
+  expect(signin).not.toContain("cf-turnstile");
+  expect(home).toContain('href="/notify"');
+  expect(await (await app.request("/notify", {}, guarded)).text()).toContain(
+    'data-sitekey="site-key"',
+  );
+  const send = (fields: Record<string, string>) =>
+    app.request(
+      "/notify",
+      {
+        method: "POST",
+        headers: { Origin: ORIGIN },
+        body: new URLSearchParams({
+          email: "me@example.com",
+          route: "x-threads",
+          ...fields,
+        }),
+      },
+      guarded,
+    );
+  expect((await send({})).status).toBe(400);
+  expect((await send({ "cf-turnstile-response": "other-site" })).status).toBe(
+    400,
+  );
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM interest").first("n"),
+  ).toBe(0);
+  expect(mails).toHaveLength(0);
+  expect((await send({ "cf-turnstile-response": "token" })).status).toBe(200);
+  expect(mails).toHaveLength(1);
+  expect((await send({ "cf-turnstile-response": "network-down" })).status).toBe(
+    400,
+  );
+  expect(await (await get("/")).text()).not.toContain("cf-turnstile");
+  const secretOnly = { ...env, TURNSTILE_SECRET: "turnstile-secret" };
+  expect(
+    (
+      await app.request(
+        "/notify",
+        {
+          method: "POST",
+          headers: { Origin: ORIGIN },
+          body: new URLSearchParams({
+            email: "other@example.com",
+            route: "x-threads",
+          }),
+        },
+        secretOnly,
+      )
+    ).status,
+  ).toBe(200);
+});
+
+const linkIn = (text: string) =>
+  new URL(text.match(/http\S+/)?.[0] ?? "http://x").searchParams.get("token") ??
+  "";
+
+test("a confirmation link covers only the routes it names", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  await post("/notify", { email: "me@example.com", route: "x-mastodon" });
+  expect(mails).toHaveLength(1);
+  expect(mails[0].text).toContain("X to Threads");
+  expect(mails[0].text).not.toContain("X to Mastodon");
+  const token = linkIn(mails[0].text);
+  const page = await (await get(`/notify/confirm?token=${token}`)).text();
+  expect(page).toContain("X to Threads");
+  expect(page).not.toContain("X to Mastodon");
+  expect(await (await post("/notify/confirm", { token })).text()).toContain(
+    "You are on the list",
+  );
+  const { results } = await env.DB.prepare(
+    "SELECT route, confirmed_at IS NOT NULL AS done FROM interest ORDER BY route",
+  ).all();
+  expect(results).toEqual([
+    { route: "x-mastodon", done: 0 },
+    { route: "x-threads", done: 1 },
+  ]);
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  expect((await get(`/notify/confirm?token=${token}`)).status).toBe(400);
+});
+
+test("one confirmation email a day per address, confirmed or not", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  await post("/notify/confirm", { token: linkIn(mails[0].text) });
+  const again = await post("/notify", {
+    email: "me@example.com",
+    route: "x-mastodon",
+  });
+  expect(await again.text()).toContain("Check your email");
+  expect(mails).toHaveLength(1);
+  await env.DB.prepare(
+    "UPDATE interest SET sent_at = datetime('now', '-2 days') WHERE sent_at IS NOT NULL",
+  ).run();
+  await post("/notify", { email: "me@example.com", route: "x-mastodon" });
+  expect(mails).toHaveLength(2);
+  expect(mails[1].text).toContain("X to Mastodon");
+  expect(mails[1].text).not.toContain("X to Threads");
+});
+
+test("an old confirmation link no longer works", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  const token = linkIn(mails[0].text);
+  await env.DB.prepare(
+    "UPDATE interest SET created_at = datetime('now', '-8 days')",
+  ).run();
+  expect((await get(`/notify/confirm?token=${token}`)).status).toBe(400);
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  expect((await post("/notify/confirm", { token: "" })).status).toBe(400);
+});
+
+test("notify says so when the confirmation cannot be sent", async () => {
+  for (const status of [500, 0]) {
+    resendStatus = status;
+    const res = await post("/notify", {
+      email: "me@example.com",
+      route: "x-threads",
+    });
+    expect(res.status).toBe(503);
+    expect(
+      await env.DB.prepare("SELECT sent_at FROM interest").first("sent_at"),
+    ).toBeNull();
+  }
+  resendStatus = 200;
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  expect(mails).toHaveLength(1);
+});
+
+test("unconfirmed signups are dropped 7 days after they were left", async () => {
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO interest (email, route, created_at, sent_at) VALUES ('old@example.com', 'x-threads', datetime('now', '-8 days'), datetime('now'))",
+    ),
+    env.DB.prepare(
+      "INSERT INTO interest (email, route, created_at) VALUES ('new@example.com', 'x-threads', datetime('now', '-6 days'))",
+    ),
+    env.DB.prepare(
+      "INSERT INTO interest (email, route, created_at, confirmed_at) VALUES ('kept@example.com', 'x-threads', datetime('now', '-8 days'), datetime('now', '-8 days'))",
+    ),
+  ]);
+  await dropUnconfirmed(env);
+  const { results } = await env.DB.prepare(
+    "SELECT email FROM interest ORDER BY email",
+  ).all();
+  expect(results).toEqual([
+    { email: "kept@example.com" },
+    { email: "new@example.com" },
+  ]);
+});
+
+test("a signup older than 7 days starts over, and its old link is dead", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  const token = linkIn(mails[0].text);
+  await env.DB.prepare(
+    "UPDATE interest SET created_at = datetime('now', '-8 days'), sent_at = datetime('now', '-8 days')",
+  ).run();
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  expect(mails).toHaveLength(2);
+  expect((await post("/notify/confirm", { token })).status).toBe(400);
+  expect(
+    (await post("/notify/confirm", { token: linkIn(mails[1].text) })).status,
+  ).toBe(200);
+});
+
+test("asking again never replaces a link that still works", async () => {
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  const token = linkIn(mails[0].text);
+  await env.DB.prepare(
+    "UPDATE interest SET sent_at = datetime('now', '-2 days')",
+  ).run();
+  await post("/notify", { email: "me@example.com", route: "x-threads" });
+  expect(mails).toHaveLength(1);
+  expect((await post("/notify/confirm", { token })).status).toBe(200);
+});
+
+test("notify rejects a bad email or no route", async () => {
+  expect(
+    (await post("/notify", { email: "nope", route: "x-threads" })).status,
+  ).toBe(400);
+  expect((await post("/notify", { email: "me@example.com" })).status).toBe(400);
+  const malformed = await app.request(
+    "/notify",
+    {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "multipart/form-data" },
+      body: "x",
+    },
+    env,
+  );
+  expect(malformed.status).toBe(400);
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM interest").first("n"),
+  ).toBe(0);
 });

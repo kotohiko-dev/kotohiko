@@ -2,7 +2,7 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
-export const PRIVACY_UPDATED = "December 13, 2026";
+export const PRIVACY_UPDATED = "December 16, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 
@@ -135,6 +135,12 @@ export const privacy = html`<article class="prose">
       such as news.ycombinator.com, or a short tag in the link. We use it only
       to count which places bring new users.
     </li>
+    <li>
+      If you ask to hear about new routes on the home page, your email address,
+      the routes you picked, when we last sent you a confirmation email, and
+      whether you confirmed. Until you confirm, we also keep a random code for
+      the confirmation link. You do not need an account for this.
+    </li>
   </ul>
   <p>
     We do not keep the text, images, or videos of your posts. On their way from
@@ -154,7 +160,9 @@ export const privacy = html`<article class="prose">
     We use this data only to provide the forwarding you sign up for, which is
     our legal basis for processing it, and to keep the service secure. We
     also count where new users come from and how many people visit, to see
-    which places to tell about Kotohiko. We do not use any of it for
+    which places to tell about Kotohiko. We use an email address you leave for
+    new routes only to tell you once when a route you picked opens, with your
+    consent as the legal basis. We do not use any of it for
     advertising or profiling.
   </p>
 
@@ -171,14 +179,24 @@ export const privacy = html`<article class="prose">
       <b>Cloudflare, Inc.</b> (United States) runs the service and stores the
       data above (Cloudflare Workers and D1), holds new posts briefly in a
       queue (Cloudflare Queues), and keeps request logs. Its Web Analytics
-      counts visits to our pages without cookies: your browser sends the page
+      counts visits to our public pages, not the sign-in page or your
+      dashboard, without cookies: your browser sends the page
       address, the site that linked to it, and browser and timing details, and
-      Cloudflare reports them to us only as totals.
+      Cloudflare reports them to us only as totals. On the form for new
+      routes, Cloudflare Turnstile checks that you are not a bot: it runs small
+      checks in your browser and sends Cloudflare signals about the browser,
+      not what you type in the form.
     </li>
     <li>
       <b>SocialData</b> (United Kingdom; its privacy policy names Appstream
       Ltd and UK law) reads your public posts on X for us. It receives your X
       username and user ID.
+    </li>
+    <li>
+      <b>Resend</b> (Plus Five Five, Inc., which processes data in the United
+      States) sends the email that asks you to confirm your address and the
+      email about new routes. It receives your email address and the text of
+      those emails.
     </li>
     <li>
       <b>Bluesky Social, PBC</b> (United States) receives the posts we forward,
@@ -202,7 +220,7 @@ export const privacy = html`<article class="prose">
   <h2>How we protect it</h2>
   <p>
     Your browser connects to Kotohiko over HTTPS, and Kotohiko sends your data
-    to SocialData and Bluesky over HTTPS. App passwords are encrypted, and only the
+    to SocialData, Bluesky, and Resend over HTTPS. App passwords are encrypted, and only the
     maintainer has access to the stored data. If a data breach puts your data at
     risk, we tell you and the authorities as the law requires.
   </p>
@@ -216,6 +234,11 @@ export const privacy = html`<article class="prose">
     the beta ends, we delete all stored data right away. After that, database
     backups expire within 30 days, request logs within 7 days, and queued
     messages within 4 days.
+  </p>
+  <p>
+    We delete an email address left for new routes if you do not confirm it
+    within 7 days of leaving it, even if you ask for the email again, once we have told you about every route you picked, or right
+    away when you ask us to.
   </p>
 
   <h2>Your rights</h2>

@@ -1,7 +1,51 @@
 import { html } from "hono/html";
 import { ARROW, alert, page, REPO } from "./layout.ts";
 
-const signInForm = (error?: string, source?: string) => html`<form
+export const ROUTES: Record<string, string> = {
+  "instagram-tiktok": "Instagram Reels to TikTok",
+  "x-threads": "X to Threads",
+  "x-mastodon": "X to Mastodon",
+};
+
+export const notifyForm = (
+  siteKey?: string,
+) => html`<form method="post" action="/notify" class="notify" id="notify">
+  <div class="fields">
+    ${Object.entries(ROUTES).map(
+      ([value, label]) =>
+        html`<label class="confirm"
+          ><input type="checkbox" name="route" value="${value}" />
+          ${label}</label
+        >`,
+    )}
+    <label
+      >Email
+      <input type="email" name="email" autocomplete="email" required
+    /></label>
+    ${
+      siteKey
+        ? html`<div
+              class="cf-turnstile"
+              data-sitekey="${siteKey}"
+              data-action="notify"
+            ></div>
+            <script
+              src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+              async
+              defer
+            ></script>`
+        : ""
+    }
+    <button class="secondary block" type="submit">Notify me</button>
+    <p class="help">
+      We email you a link to confirm. We use your email only for this, then
+      delete it. See the
+      <a href="/privacy">Privacy Policy</a>.
+    </p>
+  </div>
+</form>`;
+
+export const signInForm = (error?: string, source?: string) => html`<form
   method="post"
   action="/login"
   class="hero-form"
@@ -109,20 +153,34 @@ const proofPair = html`<figure class="proof">
   </figure>
 </figure>`;
 
-export const landingPage = (origin: string, error?: string, source?: string) =>
+export const signInPath = (source?: string) =>
+  source ? `/signin?ref=${encodeURIComponent(source)}` : "/signin";
+
+export const landingPage = (origin: string, source?: string) =>
   page(
     "Kotohiko · Forward your X posts to Bluesky",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a
-      ><a href="#signin">Sign in</a>`,
+      ><a href="${signInPath(source)}">Sign in</a>`,
     html`<section class="hero">
         <div class="hero-head">
           <h1 class="display">Post on X.<br />It's on Bluesky too.</h1>
           <p class="lead">
-            Kotohiko forwards your new X posts to Bluesky within 15 minutes,
-            with threads, images, videos, and link cards.
+            Kotohiko checks X every 15 minutes and forwards your new posts to
+            Bluesky, with threads, images, videos, and link cards.
           </p>
         </div>
-        ${proofPair} ${signInForm(error, source)}
+        ${proofPair}
+        <div class="hero-form">
+          <div class="fields">
+            <a class="primary button-link" href="${signInPath(source)}"
+              >Sign in with Bluesky</a
+            >
+            <p class="help">
+              Free beta with a limited number of spots. When it is full, you
+              join a waitlist.
+            </p>
+          </div>
+        </div>
       </section>
 
       <section class="band" aria-labelledby="carry-heading">
@@ -159,8 +217,8 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
             <li>Sign in with a Bluesky app password.</li>
             <li>Prove your X account with a code in your bio.</li>
             <li>
-              Post on X as usual. New public posts appear on Bluesky within 15
-              minutes.
+              Post on X as usual. Kotohiko checks every 15 minutes and forwards
+              new public posts to Bluesky.
             </li>
           </ol>
           ${dashboard}
@@ -186,12 +244,29 @@ export const landingPage = (origin: string, error?: string, source?: string) =>
         </div>
       </section>
 
+      <section class="band" aria-labelledby="next-heading">
+        <h2 class="section-title" id="next-heading">Coming next</h2>
+        <div class="columns">
+          <p>
+            Kotohiko is adding more routes. They will be open source too, so you
+            can run your own copy. Leave your email to hear once when
+            a route you pick opens. Want another pair of networks?
+            <a href="${REPO}/issues/30">Tell us on GitHub</a>.
+          </p>
+          <p>
+            <a class="secondary button-link" href="/notify">Get notified</a>
+          </p>
+        </div>
+      </section>
+
       <section class="band closing">
         <h2 class="section-title">Start forwarding</h2>
         <p class="lead">One sign-in, then nothing to do.</p>
-        <a class="primary button-link" href="#signin">Sign in with Bluesky</a>
+        <a class="primary button-link" href="${signInPath(source)}"
+          >Sign in with Bluesky</a
+        >
       </section>`,
     "landing",
     origin,
-    !error,
+    true,
   );
