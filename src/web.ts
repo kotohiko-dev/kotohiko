@@ -465,7 +465,7 @@ const notice = (
       legalSide,
       html`<h1>${title}</h1>
         <p class="lead">${text}</p>
-        <p><a href="/notify">Back to the form</a></p>`,
+        <p class="actions"><a href="/notify">Back to the form</a></p>`,
     ),
     status,
   );
