@@ -413,6 +413,13 @@ export const STYLE = html`<style>
   .account {
     margin-top: 48px;
   }
+  .account > p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .account .notify .fields {
+    margin-top: 20px;
+  }
   details summary {
     cursor: pointer;
     color: var(--muted);
