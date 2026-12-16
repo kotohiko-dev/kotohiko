@@ -234,7 +234,7 @@ export const web = new Hono<Env2>();
 
 const sameOrigin = csrf();
 
-const legalSide = html`<a href="/">Sign in</a><a href="${REPO}">GitHub</a>`;
+const legalSide = html`<a href="/signin">Sign in</a><a href="${REPO}">GitHub</a>`;
 
 web.get("/favicon.svg", (c) =>
   c.body(MARK_SVG, 200, {
@@ -331,8 +331,12 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const signInPage = (error?: string, source?: string) =>
   page(
     "Sign in · Kotohiko",
-    legalSide,
+    html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a>`,
     html`<h1>Sign in with Bluesky</h1>
+      <p class="lead">
+        Kotohiko forwards your new X posts to Bluesky. Sign in once, and it
+        keeps going on its own.
+      </p>
       ${signInForm(error, source)}`,
   );
 
