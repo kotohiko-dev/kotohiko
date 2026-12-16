@@ -17,7 +17,7 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
-import { landingPage, notifyForm, ROUTES } from "./landing.ts";
+import { landingPage, notifyForm, ROUTES, signInForm } from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import {
@@ -27,10 +27,16 @@ import {
   robots,
   sitemap,
 } from "./markdown.ts";
-import { confirm, pendingRoutes, signUp } from "./notify.ts";
+import {
+  confirm,
+  type NotifyEnv,
+  passesTurnstile,
+  pendingRoutes,
+  signUp,
+} from "./notify.ts";
 import { og, proof } from "./proof.ts";
 
-type Env2 = { Bindings: Env; Variables: { account: Account } };
+type Env2 = { Bindings: NotifyEnv; Variables: { account: Account } };
 
 const COOKIE = "session";
 
@@ -198,7 +204,7 @@ async function dashboard(c: Context<Env2>, error?: string) {
             Kotohiko is adding more routes. Leave your email to hear once when a
             route you pick opens.
           </p>
-          ${notifyForm}
+          ${notifyForm(env.TURNSTILE_SITE_KEY)}
         </section>
         <section class="account" aria-labelledby="account-heading">
           <h2 id="account-heading">Account</h2>
@@ -315,13 +321,46 @@ web.get("/", async (c) => {
   return c.html(
     landingPage(
       new URL(c.req.url).origin,
-      undefined,
       signupSource(c.req.url, c.req.header("Referer")),
     ),
   );
 });
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const signInPage = (error?: string, source?: string) =>
+  page(
+    "Sign in · Kotohiko",
+    legalSide,
+    html`<h1>Sign in with Bluesky</h1>
+      ${signInForm(error, source)}`,
+  );
+
+web.get("/signin", async (c) => {
+  const did = await getSignedCookie(c, c.env.SESSION_SECRET, COOKIE);
+  if (did && (await findAccount(c.env, did))) {
+    return c.redirect("/dashboard");
+  }
+  return c.html(
+    signInPage(undefined, signupSource(c.req.url, c.req.header("Referer"))),
+  );
+});
+
+web.get("/notify", (c) =>
+  c.html(
+    page(
+      "Coming next · Kotohiko",
+      legalSide,
+      html`<h1>Coming next</h1>
+        <p class="lead">
+          Kotohiko is adding more routes. They will be open source too, so you
+          can run your own copy. Leave your email to hear once when a route you
+          pick opens.
+        </p>
+        ${notifyForm(c.env.TURNSTILE_SITE_KEY)}`,
+    ),
+  ),
+);
 
 web.post("/notify", sameOrigin, async (c) => {
   const form = await c.req.formData().catch(() => new FormData());
@@ -339,7 +378,23 @@ web.post("/notify", sameOrigin, async (c) => {
       400,
     );
   }
-  if (!(await signUp(c.env, email, routes, new URL(c.req.url).origin))) {
+  const url = new URL(c.req.url);
+  if (
+    !(await passesTurnstile(
+      c.env,
+      String(form.get("cf-turnstile-response") ?? ""),
+      c.req.header("CF-Connecting-IP"),
+      url.hostname,
+    ))
+  ) {
+    return notice(
+      c,
+      "Check the form",
+      "We could not check that you are not a bot. Try the form again.",
+      400,
+    );
+  }
+  if (!(await signUp(c.env, email, routes, url.origin))) {
     return notice(
       c,
       "We could not send the email",
@@ -405,7 +460,7 @@ const notice = (
       legalSide,
       html`<h1>${title}</h1>
         <p class="lead">${text}</p>
-        <p><a href="/#notify">Back to Kotohiko</a></p>`,
+        <p><a href="/notify">Back to the form</a></p>`,
     ),
     status,
   );
@@ -420,8 +475,7 @@ web.post("/login", sameOrigin, async (c) => {
     did = await signIn(c.env, handle, password, source ?? null);
   } catch {
     return c.html(
-      landingPage(
-        new URL(c.req.url).origin,
+      signInPage(
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
       ),

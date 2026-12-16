@@ -1,7 +1,49 @@
 import { ROUTES } from "./landing.ts";
 
 export type NotifyEnv = Env &
-  Partial<{ RESEND_API_KEY: string; NOTIFY_FROM: string }>;
+  Partial<{
+    RESEND_API_KEY: string;
+    NOTIFY_FROM: string;
+    TURNSTILE_SITE_KEY: string;
+    TURNSTILE_SECRET: string;
+  }>;
+
+export async function passesTurnstile(
+  env: NotifyEnv,
+  token: string,
+  ip: string | undefined,
+  hostname: string,
+): Promise<boolean> {
+  if (!env.TURNSTILE_SITE_KEY) return true;
+  if (!env.TURNSTILE_SECRET || !token || token.length > 2048) return false;
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: new URLSearchParams({
+          secret: env.TURNSTILE_SECRET,
+          response: token,
+          ...(ip ? { remoteip: ip } : {}),
+        }),
+      },
+    );
+    if (!res.ok) return false;
+    const result = await res.json<{
+      success: boolean;
+      action?: string;
+      hostname?: string;
+    }>();
+    return (
+      result.success &&
+      result.action === "notify" &&
+      result.hostname === hostname
+    );
+  } catch (error) {
+    console.error("turnstile", error);
+    return false;
+  }
+}
 
 const LIVE = "created_at > datetime('now', '-7 days')";
 

@@ -39,6 +39,18 @@ beforeEach(async () => {
         ? Response.json(profile)
         : new Response("not found", { status: 404 });
     }
+    if (url === "https://challenges.cloudflare.com/turnstile/v0/siteverify") {
+      const form = new URLSearchParams(String(init?.body));
+      if (form.get("response") === "network-down") {
+        throw new TypeError("network down");
+      }
+      return Response.json({
+        success: form.get("secret") === "turnstile-secret",
+        action: "notify",
+        hostname:
+          form.get("response") === "other-site" ? "example.com" : "localhost",
+      });
+    }
     if (url === "https://api.resend.com/emails") {
       const { to, text } = JSON.parse(String(init?.body));
       if (resendStatus === 0) throw new TypeError("network down");
@@ -331,7 +343,12 @@ test("signing up keeps where the user came from, once", async () => {
       env,
     )
   ).text();
-  expect(page).toContain('name="source" value="news.ycombinator.com"');
+  expect(page).not.toContain('name="password"');
+  expect(page).toContain('href="/signin?ref=news.ycombinator.com"');
+  const signin = await (await get("/signin?ref=news.ycombinator.com")).text();
+  expect(signin).toContain('name="password"');
+  expect(signin).toContain('name="source" value="news.ycombinator.com"');
+  expect(signin).not.toContain("devhunt.org/badge");
 
   const login = (source: string) =>
     post("/login", {
@@ -519,6 +536,68 @@ test("notify stores the email once per picked route and sends one confirmation",
   );
   expect(mails[0].key).toBe(`confirm-${results[0].token}`);
   expect(results.every((row) => row.confirmed_at === null)).toBe(true);
+});
+
+test("with Turnstile set up, notify needs a valid token for this site", async () => {
+  const guarded = {
+    ...env,
+    TURNSTILE_SITE_KEY: "site-key",
+    TURNSTILE_SECRET: "turnstile-secret",
+  };
+  const home = await (await app.request("/", {}, guarded)).text();
+  expect(home).not.toContain("cf-turnstile");
+  const signin = await (await app.request("/signin", {}, guarded)).text();
+  expect(signin).toContain('name="password"');
+  expect(signin).not.toContain("cf-turnstile");
+  expect(home).toContain('href="/notify"');
+  expect(await (await app.request("/notify", {}, guarded)).text()).toContain(
+    'data-sitekey="site-key"',
+  );
+  const send = (fields: Record<string, string>) =>
+    app.request(
+      "/notify",
+      {
+        method: "POST",
+        headers: { Origin: ORIGIN },
+        body: new URLSearchParams({
+          email: "me@example.com",
+          route: "x-threads",
+          ...fields,
+        }),
+      },
+      guarded,
+    );
+  expect((await send({})).status).toBe(400);
+  expect((await send({ "cf-turnstile-response": "other-site" })).status).toBe(
+    400,
+  );
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM interest").first("n"),
+  ).toBe(0);
+  expect(mails).toHaveLength(0);
+  expect((await send({ "cf-turnstile-response": "token" })).status).toBe(200);
+  expect(mails).toHaveLength(1);
+  expect((await send({ "cf-turnstile-response": "network-down" })).status).toBe(
+    400,
+  );
+  expect(await (await get("/")).text()).not.toContain("cf-turnstile");
+  const secretOnly = { ...env, TURNSTILE_SECRET: "turnstile-secret" };
+  expect(
+    (
+      await app.request(
+        "/notify",
+        {
+          method: "POST",
+          headers: { Origin: ORIGIN },
+          body: new URLSearchParams({
+            email: "other@example.com",
+            route: "x-threads",
+          }),
+        },
+        secretOnly,
+      )
+    ).status,
+  ).toBe(200);
 });
 
 const linkIn = (text: string) =>

@@ -4,7 +4,7 @@ The form on the home page stores an email address and a route in the D1 table
 `interest`. Signing in is not required, and the rows are not linked to Kotohiko
 accounts, so deleting an account does not remove them.
 
-Each signup gets a confirmation email through Resend. Opening the link sets
+When Turnstile is set up, the form must pass its bot check first. Each signup gets a confirmation email through Resend. Opening the link sets
 `confirmed_at`. Rows that are not confirmed within 7 days are deleted by the
 daily cron, and only confirmed rows count in `/api/status` or get the email
 about a route.

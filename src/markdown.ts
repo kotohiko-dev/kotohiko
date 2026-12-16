@@ -52,13 +52,13 @@ Not forwarded:
 
 ## How it works
 
-1. Sign in with a Bluesky app password at ${origin}/.
+1. Sign in with a Bluesky app password at ${origin}/signin.
 2. Prove your X account with a code in your bio.
 3. Post on X as usual. Kotohiko checks every 15 minutes and forwards new public posts to Bluesky.
 
 ## Coming next
 
-Kotohiko is adding Instagram Reels to TikTok, X to Threads, and X to Mastodon. They will be open source too, so you can run your own copy. Leave your email at ${origin}/#notify to hear once when a route you pick opens. Want another pair of networks? Tell us at ${REPO}/issues/30.
+Kotohiko is adding Instagram Reels to TikTok, X to Threads, and X to Mastodon. They will be open source too, so you can run your own copy. Leave your email at ${origin}/notify to hear once when a route you pick opens. Want another pair of networks? Tell us at ${REPO}/issues/30.
 
 ## Your accounts stay yours
 

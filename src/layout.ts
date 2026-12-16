@@ -441,9 +441,6 @@ export const STYLE = html`<style>
     margin: 3px 0 0;
     accent-color: var(--danger);
   }
-  .notify .fields {
-    margin-top: 0;
-  }
   .notify .confirm {
     margin: 0;
     font-size: 14px;
@@ -647,6 +644,7 @@ export const STYLE = html`<style>
   .button-link {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     height: 40px;
     padding: 0 16px;
     border-radius: var(--radius);
