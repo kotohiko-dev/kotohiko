@@ -234,7 +234,7 @@ export const web = new Hono<Env2>();
 
 const sameOrigin = csrf();
 
-const legalSide = html`<a href="/">Sign in</a><a href="${REPO}">GitHub</a>`;
+const legalSide = html`<a href="/signin">Sign in</a><a href="${REPO}">GitHub</a>`;
 
 web.get("/favicon.svg", (c) =>
   c.body(MARK_SVG, 200, {
@@ -328,12 +328,16 @@ web.get("/", async (c) => {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const signInPage = (error?: string, source?: string) =>
+const signInPage = (error?: string, source?: string, handle?: string) =>
   page(
     "Sign in · Kotohiko",
-    legalSide,
+    html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a>`,
     html`<h1>Sign in with Bluesky</h1>
-      ${signInForm(error, source)}`,
+      <p class="lead">
+        Kotohiko forwards your new X posts to Bluesky. Sign in once, and it
+        keeps going on its own.
+      </p>
+      ${signInForm(error, source, handle)}`,
   );
 
 web.get("/signin", async (c) => {
@@ -355,9 +359,10 @@ web.get("/notify", (c) =>
         <p class="lead">
           Kotohiko is adding more routes. They will be open source too, so you
           can run your own copy. Leave your email to hear once when a route you
-          pick opens.
+          pick opens. Want another pair of networks?
+          <a href="${REPO}/issues/30">Tell us on GitHub</a>.
         </p>
-        ${notifyForm(c.env.TURNSTILE_SITE_KEY)}`,
+        ${notifyForm(c.env.TURNSTILE_SITE_KEY, true)}`,
     ),
   ),
 );
@@ -460,7 +465,7 @@ const notice = (
       legalSide,
       html`<h1>${title}</h1>
         <p class="lead">${text}</p>
-        <p><a href="/notify">Back to the form</a></p>`,
+        <p class="actions"><a href="/notify">Back to the form</a></p>`,
     ),
     status,
   );
@@ -478,6 +483,7 @@ web.post("/login", sameOrigin, async (c) => {
       signInPage(
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
+        handle,
       ),
       401,
     );

@@ -129,6 +129,9 @@ test("a wrong app password does not sign in", async () => {
   expect(res.status).toBe(401);
   expect(res.headers.get("Set-Cookie")).toBeNull();
   expect(await user()).toBeNull();
+  const page = await res.text();
+  expect(page).toContain('value="me.bsky.social"');
+  expect(page).not.toContain("wrong");
 });
 
 test("signing in stores the user with an encrypted app password", async () => {
