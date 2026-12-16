@@ -359,9 +359,10 @@ web.get("/notify", (c) =>
         <p class="lead">
           Kotohiko is adding more routes. They will be open source too, so you
           can run your own copy. Leave your email to hear once when a route you
-          pick opens.
+          pick opens. Want another pair of networks?
+          <a href="${REPO}/issues/30">Tell us on GitHub</a>.
         </p>
-        ${notifyForm(c.env.TURNSTILE_SITE_KEY)}`,
+        ${notifyForm(c.env.TURNSTILE_SITE_KEY, true)}`,
     ),
   ),
 );

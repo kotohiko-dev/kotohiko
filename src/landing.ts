@@ -9,15 +9,19 @@ export const ROUTES: Record<string, string> = {
 
 export const notifyForm = (
   siteKey?: string,
+  primary = false,
 ) => html`<form method="post" action="/notify" class="notify" id="notify">
   <div class="fields">
-    ${Object.entries(ROUTES).map(
-      ([value, label]) =>
-        html`<label class="confirm"
-          ><input type="checkbox" name="route" value="${value}" />
-          ${label}</label
-        >`,
-    )}
+    <fieldset>
+      <legend>Routes</legend>
+      ${Object.entries(ROUTES).map(
+        ([value, label]) =>
+          html`<label class="confirm"
+            ><input type="checkbox" name="route" value="${value}" />
+            ${label}</label
+          >`,
+      )}
+    </fieldset>
     <label
       >Email
       <input type="email" name="email" autocomplete="email" required
@@ -36,7 +40,9 @@ export const notifyForm = (
             ></script>`
         : ""
     }
-    <button class="secondary block" type="submit">Notify me</button>
+    <button class="${primary ? "primary" : "secondary"} block" type="submit">
+      Notify me
+    </button>
     <p class="help">
       We email you a link to confirm. We use your email only for this, then
       delete it. See the

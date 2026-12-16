@@ -441,8 +441,22 @@ export const STYLE = html`<style>
     margin: 3px 0 0;
     accent-color: var(--danger);
   }
+  .notify fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .notify legend {
+    padding: 0;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #d0d6e0;
+  }
   .notify .confirm {
     margin: 0;
+    align-items: center;
     font-size: 14px;
     color: #d0d6e0;
   }
