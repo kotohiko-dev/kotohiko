@@ -328,7 +328,7 @@ web.get("/", async (c) => {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const signInPage = (error?: string, source?: string) =>
+const signInPage = (error?: string, source?: string, handle?: string) =>
   page(
     "Sign in · Kotohiko",
     html`<span class="pill">Free beta</span><a href="${REPO}">GitHub</a>`,
@@ -337,7 +337,7 @@ const signInPage = (error?: string, source?: string) =>
         Kotohiko forwards your new X posts to Bluesky. Sign in once, and it
         keeps going on its own.
       </p>
-      ${signInForm(error, source)}`,
+      ${signInForm(error, source, handle)}`,
   );
 
 web.get("/signin", async (c) => {
@@ -483,6 +483,7 @@ web.post("/login", sameOrigin, async (c) => {
       signInPage(
         "Bluesky did not accept that handle and app password. Check both and try again.",
         source,
+        handle,
       ),
       401,
     );

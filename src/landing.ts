@@ -51,7 +51,11 @@ export const notifyForm = (
   </div>
 </form>`;
 
-export const signInForm = (error?: string, source?: string) => html`<form
+export const signInForm = (
+  error?: string,
+  source?: string,
+  handle?: string,
+) => html`<form
   method="post"
   action="/login"
   class="hero-form"
@@ -69,6 +73,7 @@ export const signInForm = (error?: string, source?: string) => html`<form
         autocapitalize="none"
         spellcheck="false"
         placeholder="you.bsky.social"
+        value="${handle ?? ""}"
         required
     /></label>
     <label
