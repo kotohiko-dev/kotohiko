@@ -13,6 +13,7 @@ export async function passesTurnstile(
   token: string,
   ip: string | undefined,
   hostname: string,
+  action = "notify",
 ): Promise<boolean> {
   if (!env.TURNSTILE_SITE_KEY) return true;
   if (!env.TURNSTILE_SECRET || !token || token.length > 2048) return false;
@@ -35,9 +36,7 @@ export async function passesTurnstile(
       hostname?: string;
     }>();
     return (
-      result.success &&
-      result.action === "notify" &&
-      result.hostname === hostname
+      result.success && result.action === action && result.hostname === hostname
     );
   } catch (error) {
     console.error("turnstile", error);
