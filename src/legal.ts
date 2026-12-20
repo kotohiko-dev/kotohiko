@@ -2,7 +2,7 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
-export const PRIVACY_UPDATED = "December 16, 2026";
+export const PRIVACY_UPDATED = "December 20, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 
@@ -141,6 +141,10 @@ export const privacy = html`<article class="prose">
       whether you confirmed. Until you confirm, we also keep a random code for
       the confirmation link. You do not need an account for this.
     </li>
+    <li>
+      If you vote for a new route without leaving an email, only the route and
+      the time of the vote. Nothing in it identifies you.
+    </li>
   </ul>
   <p>
     We do not keep the text, images, or videos of your posts. On their way from
@@ -182,8 +186,9 @@ export const privacy = html`<article class="prose">
       counts visits to our public pages, not the sign-in page or your
       dashboard, without cookies: your browser sends the page
       address, the site that linked to it, and browser and timing details, and
-      Cloudflare reports them to us only as totals. On the form for new
-      routes, Cloudflare Turnstile checks that you are not a bot: it runs small
+      Cloudflare reports them to us only as totals. When you vote for a new
+      route or leave your email for one, Cloudflare Turnstile checks that you
+      are not a bot: it runs small
       checks in your browser and sends Cloudflare signals about the browser,
       not what you type in the form.
     </li>

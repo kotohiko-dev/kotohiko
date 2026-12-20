@@ -17,7 +17,13 @@ import {
   verifyX,
   waitlistPosition,
 } from "./account.ts";
-import { landingPage, notifyForm, ROUTES, signInForm } from "./landing.ts";
+import {
+  landingPage,
+  notifyForm,
+  ROUTES,
+  signInForm,
+  turnstile,
+} from "./landing.ts";
 import { ARROW, alert, type Body, MARK_SVG, page, REPO } from "./layout.ts";
 import { privacy, terms } from "./legal.ts";
 import {
@@ -350,22 +356,81 @@ web.get("/signin", async (c) => {
   );
 });
 
-web.get("/notify", (c) =>
-  c.html(
+web.get("/notify", (c) => {
+  const route = c.req.query("route") ?? "";
+  if (Object.hasOwn(ROUTES, route)) {
+    const voted = c.req.query("voted") !== undefined;
+    return c.html(
+      page(
+        `${voted ? "Thanks for your vote" : ROUTES[route]} · Kotohiko`,
+        legalSide,
+        html`<h1>${voted ? "Thanks for your vote" : ROUTES[route]}</h1>
+          <p class="lead">
+            ${voted ? `We counted it for ${ROUTES[route]}. ` : ""}Want to hear
+            when it opens? Leave your email and we will tell you once.
+          </p>
+          ${notifyForm(c.env.TURNSTILE_SITE_KEY, true, route)}
+          <p class="actions"><a href="/">Skip</a></p>`,
+      ),
+    );
+  }
+  return c.html(
     page(
       "Coming next · Kotohiko",
       legalSide,
       html`<h1>Coming next</h1>
         <p class="lead">
           Kotohiko is adding more routes. They will be open source too, so you
-          can run your own copy. Leave your email to hear once when a route you
-          pick opens. Want another pair of networks?
-          <a href="${REPO}/issues/30">Tell us on GitHub</a>.
+          can run your own copy. Which one do you want first? Want another pair
+          of networks? <a href="${REPO}/issues/30">Tell us on GitHub</a>.
         </p>
-        ${notifyForm(c.env.TURNSTILE_SITE_KEY, true)}`,
+        <form method="post" action="/notify/vote" class="vote">
+          ${turnstile(c.env.TURNSTILE_SITE_KEY, "vote")}
+          <div class="actions">
+            ${Object.entries(ROUTES).map(
+              ([value, label]) =>
+                html`<button
+                  class="secondary"
+                  type="submit"
+                  name="route"
+                  value="${value}"
+                >
+                  ${label}
+                </button>`,
+            )}
+          </div>
+        </form>`,
     ),
-  ),
-);
+  );
+});
+
+web.post("/notify/vote", sameOrigin, async (c) => {
+  const form = await c.req.formData().catch(() => new FormData());
+  const route = String(form.get("route") ?? "");
+  if (!Object.hasOwn(ROUTES, route)) {
+    return notice(c, "Check the form", "Pick a route.", 400);
+  }
+  if (
+    !(await passesTurnstile(
+      c.env,
+      String(form.get("cf-turnstile-response") ?? ""),
+      c.req.header("CF-Connecting-IP"),
+      new URL(c.req.url).hostname,
+      "vote",
+    ))
+  ) {
+    return notice(
+      c,
+      "Check the form",
+      "We could not check that you are not a bot. Try again.",
+      400,
+    );
+  }
+  await c.env.DB.prepare("INSERT INTO route_votes (route) VALUES (?1)")
+    .bind(route)
+    .run();
+  return c.redirect(`/notify?route=${route}&voted`, 303);
+});
 
 web.post("/notify", sameOrigin, async (c) => {
   const form = await c.req.formData().catch(() => new FormData());
@@ -375,12 +440,14 @@ web.post("/notify", sameOrigin, async (c) => {
   const routes = [...new Set(form.getAll("route").map(String))].filter(
     (value) => Object.hasOwn(ROUTES, value),
   );
+  const back = routes.length === 1 ? `/notify?route=${routes[0]}` : "/notify";
   if (email.length > 254 || !EMAIL.test(email) || routes.length === 0) {
     return notice(
       c,
       "Check the form",
       "Pick at least one route and enter a valid email.",
       400,
+      back,
     );
   }
   const url = new URL(c.req.url);
@@ -397,6 +464,7 @@ web.post("/notify", sameOrigin, async (c) => {
       "Check the form",
       "We could not check that you are not a bot. Try the form again.",
       400,
+      back,
     );
   }
   if (!(await signUp(c.env, email, routes, url.origin))) {
@@ -405,6 +473,7 @@ web.post("/notify", sameOrigin, async (c) => {
       "We could not send the email",
       "Please try again later.",
       503,
+      back,
     );
   }
   return notice(
@@ -458,6 +527,7 @@ const notice = (
   title: string,
   text: string,
   status: 200 | 400 | 503 = 200,
+  back = "/notify",
 ) =>
   c.html(
     page(
@@ -465,7 +535,7 @@ const notice = (
       legalSide,
       html`<h1>${title}</h1>
         <p class="lead">${text}</p>
-        <p class="actions"><a href="/notify">Back to the form</a></p>`,
+        <p class="actions"><a href="${back}">Back to the form</a></p>`,
     ),
     status,
   );
