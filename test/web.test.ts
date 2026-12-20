@@ -20,6 +20,7 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM posts"),
     env.DB.prepare("DELETE FROM users"),
     env.DB.prepare("DELETE FROM interest"),
+    env.DB.prepare("DELETE FROM route_votes"),
   ]);
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
@@ -46,7 +47,7 @@ beforeEach(async () => {
       }
       return Response.json({
         success: form.get("secret") === "turnstile-secret",
-        action: "notify",
+        action: form.get("response") === "vote-token" ? "vote" : "notify",
         hostname:
           form.get("response") === "other-site" ? "example.com" : "localhost",
       });
@@ -439,7 +440,7 @@ test("robots.txt and the sitemap point agents at the public pages", async () => 
     "<loc>http://localhost/terms</loc><lastmod>2026-12-07</lastmod>",
   );
   expect(xml).toContain(
-    "<loc>http://localhost/privacy</loc><lastmod>2026-12-16</lastmod>",
+    "<loc>http://localhost/privacy</loc><lastmod>2026-12-20</lastmod>",
   );
 });
 
@@ -553,9 +554,30 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
   expect(signin).toContain('name="password"');
   expect(signin).not.toContain("cf-turnstile");
   expect(home).toContain('href="/notify"');
-  expect(await (await app.request("/notify", {}, guarded)).text()).toContain(
-    'data-sitekey="site-key"',
+  const notify = await (await app.request("/notify", {}, guarded)).text();
+  expect(notify).toContain('data-sitekey="site-key"');
+  expect(notify).toContain('data-action="vote"');
+  const vote = (fields: Record<string, string>) =>
+    app.request(
+      "/notify/vote",
+      {
+        method: "POST",
+        headers: { Origin: ORIGIN },
+        body: new URLSearchParams({ route: "x-threads", ...fields }),
+      },
+      guarded,
+    );
+  expect((await vote({})).status).toBe(400);
+  expect((await vote({ "cf-turnstile-response": "token" })).status).toBe(400);
+  expect(
+    await env.DB.prepare("SELECT count(*) AS n FROM route_votes").first("n"),
+  ).toBe(0);
+  expect((await vote({ "cf-turnstile-response": "vote-token" })).status).toBe(
+    303,
   );
+  expect(
+    await (await app.request("/notify?route=x-threads", {}, guarded)).text(),
+  ).toContain('data-action="notify"');
   const send = (fields: Record<string, string>) =>
     app.request(
       "/notify",
@@ -570,7 +592,9 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
       },
       guarded,
     );
-  expect((await send({})).status).toBe(400);
+  const rejected = await send({});
+  expect(rejected.status).toBe(400);
+  expect(await rejected.text()).toContain('href="/notify?route=x-threads"');
   expect((await send({ "cf-turnstile-response": "other-site" })).status).toBe(
     400,
   );
@@ -606,6 +630,36 @@ test("with Turnstile set up, notify needs a valid token for this site", async ()
 const linkIn = (text: string) =>
   new URL(text.match(/http\S+/)?.[0] ?? "http://x").searchParams.get("token") ??
   "";
+
+test("a vote counts one route, then offers email for it with a way to skip", async () => {
+  const notify = await (await get("/notify")).text();
+  expect(notify).toContain('action="/notify/vote"');
+  expect(notify).not.toContain('type="checkbox"');
+  const res = await post("/notify/vote", { route: "x-threads" });
+  expect(res.status).toBe(303);
+  const location = res.headers.get("Location") ?? "";
+  expect(location).toBe("/notify?route=x-threads&voted");
+  const thanks = await (await get(location)).text();
+  expect(thanks).toContain("Thanks for your vote");
+  expect(thanks).toContain(
+    '<input type="hidden" name="route" value="x-threads" />',
+  );
+  expect(thanks).toContain('href="/">Skip</a>');
+  await get(location);
+  const again = await (await get("/notify?route=x-threads")).text();
+  expect(again).not.toContain("Thanks for your vote");
+  expect(again).toContain('name="email"');
+  expect(await (await get("/notify?route=nope")).text()).toContain(
+    'action="/notify/vote"',
+  );
+  expect((await post("/notify/vote", { route: "nope" })).status).toBe(400);
+  expect((await post("/notify/vote", {})).status).toBe(400);
+  const { results } = await env.DB.prepare(
+    "SELECT route FROM route_votes",
+  ).all();
+  expect(results).toEqual([{ route: "x-threads" }]);
+  expect(mails).toHaveLength(0);
+});
 
 test("a confirmation link covers only the routes it names", async () => {
   await post("/notify", { email: "me@example.com", route: "x-threads" });

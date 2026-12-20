@@ -1,0 +1,4 @@
+CREATE TABLE route_votes (
+  route TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

@@ -22,6 +22,7 @@ app.get("/api/status", async (c) => {
     count,
     { results: latest },
     { results: interest },
+    { results: votes },
   ] = await Promise.all([
     db
       .prepare("SELECT status, count(*) AS n FROM users GROUP BY status")
@@ -42,6 +43,9 @@ app.get("/api/status", async (c) => {
         "SELECT route, count(*) AS n FROM interest WHERE confirmed_at IS NOT NULL GROUP BY route",
       )
       .all<{ route: string; n: number }>(),
+    db
+      .prepare("SELECT route, count(*) AS n FROM route_votes GROUP BY route")
+      .all<{ route: string; n: number }>(),
   ]);
   return c.json({
     users: Object.fromEntries(users.map((row) => [row.status, row.n])),
@@ -49,6 +53,7 @@ app.get("/api/status", async (c) => {
     forwarded: count,
     latest,
     interest: Object.fromEntries(interest.map((row) => [row.route, row.n])),
+    votes: Object.fromEntries(votes.map((row) => [row.route, row.n])),
   });
 });
 

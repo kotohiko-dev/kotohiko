@@ -448,6 +448,13 @@ export const STYLE = html`<style>
     margin: 3px 0 0;
     accent-color: var(--danger);
   }
+  .vote {
+    margin: 24px 0 32px;
+  }
+  .vote .actions {
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
   .notify fieldset {
     margin: 0;
     padding: 0;

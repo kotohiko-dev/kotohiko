@@ -15,6 +15,7 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM posts"),
     env.DB.prepare("DELETE FROM users"),
     env.DB.prepare("DELETE FROM interest"),
+    env.DB.prepare("DELETE FROM route_votes"),
   ]);
 });
 
@@ -39,6 +40,9 @@ test("status reports users by status and forwarded posts", async () => {
     env.DB.prepare(
       "INSERT INTO interest (email, route, confirmed_at) VALUES ('a@example.com', 'x-threads', CURRENT_TIMESTAMP), ('b@example.com', 'x-mastodon', NULL)",
     ),
+    env.DB.prepare(
+      "INSERT INTO route_votes (route) VALUES ('x-threads'), ('x-threads'), ('instagram-tiktok')",
+    ),
   ]);
   const res = await app.request(
     "/api/status",
@@ -52,12 +56,14 @@ test("status reports users by status and forwarded posts", async () => {
     forwarded: number;
     latest: { x_id: string }[];
     interest: Record<string, number>;
+    votes: Record<string, number>;
   }>();
   expect(body.users).toEqual({ active: 1, waitlist: 1 });
   expect(body.sources).toEqual({ devhunt: 1, "(none)": 1 });
   expect(body.forwarded).toBe(1);
   expect(body.latest.map((p) => p.x_id)).toEqual(["20"]);
   expect(body.interest).toEqual({ "x-threads": 1 });
+  expect(body.votes).toEqual({ "x-threads": 2, "instagram-tiktok": 1 });
 });
 
 test("the manual run endpoint is gone", async () => {
