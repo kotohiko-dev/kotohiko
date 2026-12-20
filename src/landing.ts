@@ -10,18 +10,23 @@ export const ROUTES: Record<string, string> = {
 export const notifyForm = (
   siteKey?: string,
   primary = false,
+  route?: string,
 ) => html`<form method="post" action="/notify" class="notify" id="notify">
   <div class="fields">
-    <fieldset>
-      <legend>Routes</legend>
-      ${Object.entries(ROUTES).map(
-        ([value, label]) =>
-          html`<label class="confirm"
-            ><input type="checkbox" name="route" value="${value}" />
-            ${label}</label
-          >`,
-      )}
-    </fieldset>
+    ${
+      route
+        ? html`<input type="hidden" name="route" value="${route}" />`
+        : html`<fieldset>
+            <legend>Routes</legend>
+            ${Object.entries(ROUTES).map(
+              ([value, label]) =>
+                html`<label class="confirm"
+                  ><input type="checkbox" name="route" value="${value}" />
+                  ${label}</label
+                >`,
+            )}
+          </fieldset>`
+    }
     <label
       >Email
       <input type="email" name="email" autocomplete="email" required

@@ -358,14 +358,51 @@ web.get("/notify", (c) =>
       html`<h1>Coming next</h1>
         <p class="lead">
           Kotohiko is adding more routes. They will be open source too, so you
-          can run your own copy. Leave your email to hear once when a route you
-          pick opens. Want another pair of networks?
-          <a href="${REPO}/issues/30">Tell us on GitHub</a>.
+          can run your own copy. Which one do you want first? Want another pair
+          of networks? <a href="${REPO}/issues/30">Tell us on GitHub</a>.
         </p>
-        ${notifyForm(c.env.TURNSTILE_SITE_KEY, true)}`,
+        <form method="post" action="/notify/vote" class="vote">
+          <div class="actions">
+            ${Object.entries(ROUTES).map(
+              ([value, label]) =>
+                html`<button
+                  class="secondary"
+                  type="submit"
+                  name="route"
+                  value="${value}"
+                >
+                  ${label}
+                </button>`,
+            )}
+          </div>
+        </form>`,
     ),
   ),
 );
+
+web.post("/notify/vote", sameOrigin, async (c) => {
+  const form = await c.req.formData().catch(() => new FormData());
+  const route = String(form.get("route") ?? "");
+  if (!Object.hasOwn(ROUTES, route)) {
+    return notice(c, "Check the form", "Pick a route.", 400);
+  }
+  await c.env.DB.prepare("INSERT INTO route_votes (route) VALUES (?1)")
+    .bind(route)
+    .run();
+  return c.html(
+    page(
+      "Thanks for your vote · Kotohiko",
+      legalSide,
+      html`<h1>Thanks for your vote</h1>
+        <p class="lead">
+          We counted it for ${ROUTES[route]}. Want to hear when it opens? Leave
+          your email and we will tell you once.
+        </p>
+        ${notifyForm(c.env.TURNSTILE_SITE_KEY, true, route)}
+        <p class="actions"><a href="/">Skip</a></p>`,
+    ),
+  );
+});
 
 web.post("/notify", sameOrigin, async (c) => {
   const form = await c.req.formData().catch(() => new FormData());
