@@ -20,25 +20,30 @@ const total = (counts: Count[]) => counts.reduce((sum, { n }) => sum + n, 0);
 export async function usageReport(env: Env, now: number) {
   const since = sqlTime(now - DAY);
   const until = sqlTime(now);
-  const [statuses, signups, forwarded, posters, all] = await env.DB.batch<
-    Count | { n: number; last?: string | null }
-  >([
-    env.DB.prepare(
-      "SELECT status AS key, count(*) AS n FROM users GROUP BY status ORDER BY status",
-    ),
-    env.DB.prepare(
-      "SELECT coalesce(source, '(none)') AS key, count(*) AS n FROM users WHERE created_at >= ?1 AND created_at < ?2 GROUP BY 1 ORDER BY 2 DESC, 1",
-    ).bind(since, until),
-    env.DB.prepare(
-      "SELECT count(*) AS n FROM posts WHERE created_at >= ?1 AND created_at < ?2",
-    ).bind(since, until),
-    env.DB.prepare(
-      "SELECT count(DISTINCT user_id) AS n FROM posts WHERE created_at >= ?1 AND created_at < ?2",
-    ).bind(since, until),
-    env.DB.prepare("SELECT count(*) AS n, max(created_at) AS last FROM posts"),
-  ]);
+  const [statuses, signups, forwarded, posters, all, votes] =
+    await env.DB.batch<Count | { n: number; last?: string | null }>([
+      env.DB.prepare(
+        "SELECT status AS key, count(*) AS n FROM users GROUP BY status ORDER BY status",
+      ),
+      env.DB.prepare(
+        "SELECT coalesce(source, '(none)') AS key, count(*) AS n FROM users WHERE created_at >= ?1 AND created_at < ?2 GROUP BY 1 ORDER BY 2 DESC, 1",
+      ).bind(since, until),
+      env.DB.prepare(
+        "SELECT count(*) AS n FROM posts WHERE created_at >= ?1 AND created_at < ?2",
+      ).bind(since, until),
+      env.DB.prepare(
+        "SELECT count(DISTINCT user_id) AS n FROM posts WHERE created_at >= ?1 AND created_at < ?2",
+      ).bind(since, until),
+      env.DB.prepare(
+        "SELECT count(*) AS n, max(created_at) AS last FROM posts",
+      ),
+      env.DB.prepare(
+        "SELECT route AS key, count(*) AS n FROM route_votes WHERE created_at >= ?1 AND created_at < ?2 GROUP BY 1 ORDER BY 2 DESC, 1",
+      ).bind(since, until),
+    ]);
   const byStatus = statuses.results as Count[];
   const bySource = signups.results as Count[];
+  const byRoute = votes.results as Count[];
   const holding = byStatus
     .filter(({ key }) => key === "active" || key === "paused")
     .reduce((sum, { n }) => sum + n, 0);
@@ -64,6 +69,9 @@ export async function usageReport(env: Env, now: number) {
     `Posts forwarded: ${posts}, for ${(posters.results[0] as { n: number }).n} user(s)`,
     `Posts forwarded in total: ${(all.results[0] as { n: number }).n}`,
     `Last post forwarded: ${lastPost ? `${lastPost} UTC` : "never"}`,
+    "",
+    `Route votes: ${total(byRoute)}`,
+    ...(byRoute.length === 0 ? [] : lines(byRoute)),
     "",
   ].join("\n");
   return { subject, text };
