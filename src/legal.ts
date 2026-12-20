@@ -2,7 +2,7 @@ import { html } from "hono/html";
 
 export const UPDATED = "December 7, 2026";
 
-export const PRIVACY_UPDATED = "December 16, 2026";
+export const PRIVACY_UPDATED = "December 20, 2026";
 
 const REPO = "https://github.com/kotohiko-dev/kotohiko";
 
@@ -140,6 +140,10 @@ export const privacy = html`<article class="prose">
       the routes you picked, when we last sent you a confirmation email, and
       whether you confirmed. Until you confirm, we also keep a random code for
       the confirmation link. You do not need an account for this.
+    </li>
+    <li>
+      If you vote for a new route without leaving an email, only the route and
+      the time of the vote. Nothing in it identifies you.
     </li>
   </ul>
   <p>
